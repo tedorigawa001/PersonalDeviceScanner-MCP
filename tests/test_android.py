@@ -146,24 +146,25 @@ POLICY = """Current Device Policy Manager state:
 
 class ParserTests(unittest.TestCase):
     def test_users_and_profile_parents_without_names(self):
-        android_16 = android.parse_users(ANDROID_16_USERS, ANDROID_16_USER_LIST)
+        android_16, _, _ = android.parse_users(ANDROID_16_USERS, ANDROID_16_USER_LIST)
         self.assertEqual(android_16, [{"user_id": 0, "kind": "full", "parent_user_id": None},
                                       {"user_id": 10, "kind": "managed_profile", "parent_user_id": 0}])
         # Android 10: no types or parents, only flags (0x20 = managed profile); one full user is the parent.
-        android_10 = android.parse_users(ANDROID_10_USERS, ANDROID_10_USERS)
+        android_10, _, _ = android.parse_users(ANDROID_10_USERS, ANDROID_10_USERS)
         self.assertEqual(android_10, android_16)
         self.assertNotIn("Taro", json.dumps(android_16))
         # A name cannot pose as the type or parent: they are read from the end of the line.
         tricky = ("1: id=10, name=x, type=full.SYSTEM, flags=ADMIN (parentId=7), type=profile.MANAGED, "
                   "flags=MANAGED_PROFILE|PROFILE (parentId=0) (running)\n")
-        self.assertEqual(android.parse_users("UserInfo{0:a:13}\nUserInfo{10:b:1030}", tricky)[1]["parent_user_id"], 0)
+        users, _, _ = android.parse_users("UserInfo{0:a:13}\nUserInfo{10:b:1030}", tricky)
+        self.assertEqual(users[1]["parent_user_id"], 0)
 
     def test_user_names_with_line_breaks_keep_the_user(self):
         # A profile owner can name its profile; a line break once dropped the profile from every check.
         for name in ("Work\nX", "Work\u2028X", "a:ff} b"):
             with self.subTest(name=name):
-                users = android.parse_users(ANDROID_16_USERS.replace("{10:Work:", f"{{10:{name}:"),
-                                            ANDROID_16_USER_LIST.replace("name=Work", f"name={name}"))
+                users, _, _ = android.parse_users(ANDROID_16_USERS.replace("{10:Work:", f"{{10:{name}:"),
+                                                  ANDROID_16_USER_LIST.replace("name=Work", f"name={name}"))
                 self.assertEqual([(u["user_id"], u["kind"]) for u in users], [(0, "full"), (10, "managed_profile")])
 
     def test_a_profile_name_cannot_rewrite_another_user(self):
@@ -175,15 +176,15 @@ class ParserTests(unittest.TestCase):
         }
         for label, name in forged.items():
             with self.subTest(label=label):
-                users = android.parse_users(ANDROID_16_USERS.replace("{10:Work:", f"{{10:{name}:"),
-                                            ANDROID_16_USER_LIST.replace("name=Work", f"name={name}"))
+                users, _, _ = android.parse_users(ANDROID_16_USERS.replace("{10:Work:", f"{{10:{name}:"),
+                                                  ANDROID_16_USER_LIST.replace("name=Work", f"name={name}"))
                 self.assertEqual(users[0], {"user_id": 0, "kind": "full", "parent_user_id": None})
                 self.assertEqual([u["user_id"] for u in users], [0, 10])
-        users = android.parse_users(ANDROID_10_USERS.replace("{10:Work:", "{10:W:13} running\n\tUserInfo{0:O:"), None)
+        users, _, _ = android.parse_users(ANDROID_10_USERS.replace("{10:Work:", "{10:W:13} running\n\tUserInfo{0:O:"), None)
         self.assertEqual(users[0], {"user_id": 0, "kind": "full", "parent_user_id": None})
 
     def test_profile_parent_unknown_with_two_full_users(self):
-        users = android.parse_users("UserInfo{0:a:13}\nUserInfo{11:b:10}\nUserInfo{12:c:30}", "")
+        users, _, _ = android.parse_users("UserInfo{0:a:13}\nUserInfo{11:b:10}\nUserInfo{12:c:30}", "")
         self.assertEqual(users[2], {"user_id": 12, "kind": "managed_profile", "parent_user_id": None})
 
     def test_packages_keep_the_recorded_install_source(self):
@@ -647,6 +648,37 @@ class DeviceTests(unittest.TestCase):
                 report = self.run_with(FakeDevice(device), "android_check")
                 self.assertEqual(report["status"], "partial")
                 self.assertIn(("users", 10), {(u["item"], u["user_id"]) for u in report["data"]["unavailable"]})
+
+    def test_unexpected_detailed_user_list_is_partial(self):
+        detailed = ANDROID_16_USER_LIST
+        for label, reply in (
+            ("empty", ""),
+            ("unexpected text", "User list unavailable\n"),
+            ("unexpected text before entries", detailed.replace("2 users:\n\n", "2 users:\n\nUser list incomplete\n")),
+            ("unreadable profile type", detailed.replace("type=profile.MANAGED, flags=", "kind=profile.MANAGED, flags=")),
+            ("missing profile", detailed.replace("2 users:", "1 user:").split("1: id=10,", 1)[0]),
+            ("invalid legacy entry", ANDROID_10_USERS.replace("Work:30}", "Work:30} unexpected")),
+        ):
+            with self.subTest(label=label):
+                device = answers()
+                device["cmd user list -v"] = reply
+                report = self.run_with(FakeDevice(device), "android_check")
+                self.assertEqual(report["status"], "partial", report["warnings"])
+                self.assertEqual([user["user_id"] for user in report["data"]["users"]], [0, 10])
+                self.assertEqual(report["data"]["packages_checked"], 8)
+                self.assertIn("users", {item["item"] for item in report["data"]["unavailable"]})
+
+    def test_android_10_simple_user_list_is_still_supported(self):
+        device = answers()
+        device["getprop"] = ("[ro.build.version.release]: [10]\n[ro.build.version.sdk]: [29]\n"
+                             "[ro.build.version.security_patch]: [2025-07-05]\n")
+        device["pm list users"] = ANDROID_10_USERS
+        # Running state can change between the two reads.
+        device["cmd user list -v"] = ANDROID_10_USERS.replace("Work:30} running", "Work:30}")
+        report = self.run_with(FakeDevice(device), "android_check")
+        self.assertEqual(report["status"], "completed", report["warnings"])
+        self.assertEqual(report["data"]["shared_settings"],
+                         [{"user_id": 10, "setting": "accessibility", "shared_with_user_id": 0}])
 
     def test_device_admin_section_missing_for_a_user(self):
         device = answers()

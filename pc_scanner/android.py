@@ -215,8 +215,25 @@ def parse_properties(text: str) -> dict:
     return {name: clean_text(values[key], 128) for key, name in PROPERTIES.items() if key in values}
 
 
-def parse_users(pm_users: str, user_list: str | None) -> list[dict]:
-    """User IDs and kinds; names are never returned (a user's name may be a person's name).
+BASIC_USER_ENTRY = re.compile(r"(\d+):.*:([0-9a-fA-F]+)\}", re.S)
+
+
+def legacy_user_ids(text: str) -> set[int] | None:
+    """IDs from the Android 10 short list, or None if the response does not match that format."""
+    header, *entries = (text.rstrip() + "\n").split("UserInfo{")
+    if not entries or not re.fullmatch(r"[ \t]*Users:[ \t]*\r?\n[ \t]*", header):
+        return None
+    ids = set()
+    for entry in entries:
+        match = BASIC_USER_ENTRY.match(entry)
+        if match is None or not re.fullmatch(r"[ \t]*(?:running[ \t]*)?\r?\n[ \t\r\n]*", entry[match.end():]):
+            return None
+        ids.add(int(match.group(1)))
+    return ids if len(ids) == len(entries) else None
+
+
+def parse_users(pm_users: str, user_list: str | None) -> tuple[list[dict], set[int], bool]:
+    """Return users, IDs listed in the verbose response, and whether that response is complete.
 
     A profile owner names its own profile, and the name may hold line breaks or text shaped like another entry. The
     first entry for an ID is kept, so a later name cannot rewrite an earlier user; read_users reports repeated IDs.
@@ -224,7 +241,7 @@ def parse_users(pm_users: str, user_list: str | None) -> list[dict]:
     users = {}
     # A name may hold line breaks: read each entry up to the last ":<flags>}" before the next one.
     for entry in pm_users.split("UserInfo{")[1:]:
-        match = re.match(r"(\d+):.*:([0-9a-fA-F]+)\}", entry, re.S)
+        match = BASIC_USER_ENTRY.match(entry)
         if match:
             users.setdefault(int(match.group(1)), {"user_id": int(match.group(1)), "flags": int(match.group(2), 16)})
     details = {}
@@ -232,6 +249,9 @@ def parse_users(pm_users: str, user_list: str | None) -> list[dict]:
     # An entry starts with "<n>: id=<id>, name=" at the start of a line; a line without it continues the name above.
     # In multiline mode "^" follows only "\n", so a Unicode line separator in a name does not start an entry.
     starts = list(re.finditer(r"^[ \t]*\d+: id=(\d+), name=", text, re.M))
+    listed = {int(start.group(1)) for start in starts}
+    prefix = text[:starts[0].start()] if starts else text
+    header = re.fullmatch(r"\s*(\d+) users?:[ \t]*\r?\n\s*", prefix)
     for index, start in enumerate(starts):
         entry = text[start.start():starts[index + 1].start() if index + 1 < len(starts) else len(text)]
         # Read from the end: the name before it may contain anything, even ", type=".
@@ -254,7 +274,9 @@ def parse_users(pm_users: str, user_list: str | None) -> list[dict]:
         if user["kind"] == "full":
             user["parent_user_id"] = None
         del user["flags"]
-    return [users[key] for key in sorted(users)]
+    complete = (header is not None and int(header.group(1)) == len(starts) == len(listed)
+                and listed == details.keys() == users.keys())
+    return [users[key] for key in sorted(users)], listed, complete
 
 
 def installer_category(installer: str | None) -> str:
@@ -507,11 +529,10 @@ def read_users(session: Session) -> list[dict]:
     if output is None:
         return []
     detail = session.shell("user_types", "cmd user list -v")
-    users = parse_users(output, detail)
+    legacy_ids = legacy_user_ids(detail) if detail is not None else None
+    users, listed, complete_detail = parse_users(output, detail if legacy_ids is None else None)
     parsed_ids = {user["user_id"] for user in users}
     # A user whose entry could not be read must not silently drop out of every later check.
-    listed_ids = [int(user_id) for user_id in re.findall(r"^[ \t]*\d+: id=(\d+), name=", detail or "", re.M)]
-    listed = set(listed_ids)
     for user_id in sorted(listed - parsed_ids):
         session.missing("users", user_id, "the user is listed by cmd user list but its entry could not be read")
     # A profile name shaped like another entry repeats an ID or changes the count. The first entry was kept, but the
@@ -526,10 +547,9 @@ def read_users(session: Session) -> list[dict]:
         session.reject("users", None, "no users in the output")
     elif len(pm_ids) != len(set(pm_ids)) or output.count("UserInfo{") != len(pm_ids):
         session.reject("users", None, "unexpected entries in pm list users; user kinds may be wrong")
-    header = re.search(r"^(\d+) users?:", detail or "", re.M)
-    if (len(listed_ids) != len(listed)
-            or (header is not None and int(header.group(1)) != len(listed_ids))):
-        session.reject("users", None, "duplicate IDs or an unexpected count in cmd user list; user kinds may be wrong")
+    # Older Android prints the short list even with -v. Its IDs must agree with the basic read.
+    if detail is not None and not complete_detail and legacy_ids != parsed_ids:
+        session.reject("users", None, "unexpected entries in cmd user list; user kinds may be wrong")
     full_users = {user["user_id"] for user in users if user["kind"] == "full"}
     for user in users:
         if user["kind"] == "managed_profile" and user["parent_user_id"] not in full_users:
