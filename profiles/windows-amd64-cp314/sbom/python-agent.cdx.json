@@ -1412,7 +1412,7 @@
     {
       "aggregate": "incomplete",
       "assemblies": [
-        "pkg:pypi/personal-pc-scanner@0.12.2"
+        "pkg:pypi/personal-pc-scanner@0.12.3"
       ]
     }
   ],
@@ -1521,7 +1521,7 @@
         "pkg:pypi/cryptography@50.0.2",
         "pkg:pypi/mcp@1.30.0"
       ],
-      "ref": "pkg:pypi/personal-pc-scanner@0.12.2"
+      "ref": "pkg:pypi/personal-pc-scanner@0.12.3"
     },
     {
       "dependsOn": [],
@@ -1612,7 +1612,7 @@
   ],
   "metadata": {
     "component": {
-      "bom-ref": "pkg:pypi/personal-pc-scanner@0.12.2",
+      "bom-ref": "pkg:pypi/personal-pc-scanner@0.12.3",
       "licenses": [
         {
           "expression": "MIT"
@@ -1625,9 +1625,9 @@
           "value": "declared in pyproject.toml"
         }
       ],
-      "purl": "pkg:pypi/personal-pc-scanner@0.12.2",
+      "purl": "pkg:pypi/personal-pc-scanner@0.12.3",
       "type": "application",
-      "version": "0.12.2"
+      "version": "0.12.3"
     },
     "properties": [
       {
@@ -1648,7 +1648,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:7a60e35c-5ba5-5e75-aa83-690bd5f4f0e3",
+  "serialNumber": "urn:uuid:5a53ef3a-e6f2-5749-8c14-bfe9ba81119c",
   "specVersion": "1.6",
   "version": 1
 }

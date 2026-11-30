@@ -1,9 +1,5 @@
 # リリース手順（npm）
 
-## 次回リリースノートの冒頭に記載する変更
-
-- **Android**：`cmd user list -v` が終了コード0でも、応答が空・想定外の形式・ユーザーの不足を含む場合は `data.unavailable` に示し、`partial` になります。0.12.2までは、こうした応答でも `completed` になることがありました。Android 10 の簡易一覧は、基本の一覧とユーザーIDが一致すれば引き続き使います。
-
 ## npmでの公開
 
 npm パッケージ `personal-device-scanner-mcp`（0.1.2 までの旧名は `personal-pc-scanner-mcp`）は、GitHub のリリースを公開すると
