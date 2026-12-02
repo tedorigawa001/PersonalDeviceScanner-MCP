@@ -13,6 +13,7 @@ const path = require('node:path');
 
 const PACKAGE_ROOT = path.resolve(__dirname, '..');
 const NAME = 'personal-device-scanner-mcp';
+const WINDOWS_CACHE_CHECK = path.join(__dirname, 'windows-cache.ps1');
 const MINIMUM_PYTHON = [3, 11];
 // Temporary build folders older than this were left by an interrupted setup.
 const STALE_BUILD_MS = 24 * 60 * 60 * 1000;
@@ -114,6 +115,8 @@ function environmentName(choice, sources, version) {
   const digest = crypto.createHash('sha256');
   digest.update(JSON.stringify({ version, executable: choice.info.executable, python: choice.info.python,
     lock: choice.lock.text, hashed: choice.hashed }));
+  // An environment built before these checks could have been changed while it was writable by others.
+  if (choice.info.os === 'Windows') digest.update('\0').update(fs.readFileSync(WINDOWS_CACHE_CHECK));
   for (const source of sources) digest.update(`\0${source.name}\0`).update(source.data);
   return `${version}-${digest.digest('hex').slice(0, 16)}`;
 }
@@ -143,11 +146,39 @@ function cacheRoot(env = process.env, platform = process.platform, home = os.hom
 }
 
 /** A folder holding environments the server will run: a real folder of this user that others cannot change. */
-function requirePrivate(folder, platform = process.platform) {
+function requirePrivate(folder, platform = process.platform, mode = 'directory') {
+  if (platform === 'win32') {
+    const refusal = `Cannot verify Windows cache ownership and write permissions: ${folder}. `
+      + 'Use a directory on a local NTFS or ReFS volume that other users cannot modify.';
+    const windows = process.env.SystemRoot;
+    if (!windows || !/^[A-Za-z]:[\\/]/.test(windows)) {
+      throw new LauncherError('Cannot verify Windows cache ownership and write permissions: SystemRoot is unavailable');
+    }
+    // A substituted drive can hide ancestors from the Windows cache check.
+    const volume = path.parse(path.normalize(folder)).root;
+    try {
+      if (!volume || volume.startsWith('\\\\') || fs.realpathSync.native(volume).toLowerCase() !== volume.toLowerCase()) {
+        throw new Error('Unverified volume root');
+      }
+    } catch {
+      throw new LauncherError(refusal);
+    }
+    const system = path.win32.join(windows, 'System32');
+    const powershell = path.win32.join(system, 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+    const script = fs.readFileSync(WINDOWS_CACHE_CHECK, 'utf8');
+    const encoded = Buffer.from(script, 'utf16le').toString('base64');
+    const result = childProcess.spawnSync(powershell, ['-NoLogo', '-NoProfile', '-NonInteractive', '-EncodedCommand', encoded], {
+      cwd: system, windowsHide: true, encoding: 'utf8', timeout: 30_000,
+      env: { SystemRoot: windows, WINDIR: windows, PC_SCANNER_ACL_PATH: folder, PC_SCANNER_ACL_MODE: mode },
+    });
+    if (result.error || result.status !== 0 || result.stdout?.trim() !== 'private') {
+      throw new LauncherError(refusal);
+    }
+    return;
+  }
   const info = fs.lstatSync(folder);
   if (!info.isDirectory()) throw new LauncherError(`${folder} must be a folder, not a link or file`);
-  // Windows has no owner or mode here; its default %LOCALAPPDATA% is already private to the user.
-  if (platform !== 'win32' && (info.uid !== process.getuid() || (info.mode & 0o022))) {
+  if (info.uid !== process.getuid() || (info.mode & 0o022)) {
     throw new LauncherError(`${folder} must belong to this user and be writable only by them`);
   }
 }
@@ -252,7 +283,11 @@ function removeStaleBuilds(root, now = Date.now()) {
     if (!/^.+\.build-\d+-[0-9a-f]{8}$/.test(name)) continue;
     const folder = path.join(root, name);
     try {
-      if (now - fs.statSync(folder).mtimeMs > STALE_BUILD_MS) fs.rmSync(folder, { recursive: true, force: true });
+      const info = fs.lstatSync(folder);
+      if (info.isDirectory() && now - info.mtimeMs > STALE_BUILD_MS) {
+        if (process.platform === 'win32') requirePrivate(folder, 'win32', 'tree');
+        fs.rmSync(folder, { recursive: true, force: true });
+      }
     } catch {
       // Another launcher may be cleaning up at the same time.
     }
@@ -278,8 +313,9 @@ function build(choice, sources, root, name, locks = readLocks()) {
   log(choice.hashed
     ? `setting up Python ${choice.info.python} with hash-checked packages from ${choice.lock.file} (first run only)`
     : unhashedNote(choice, locks));
+  fs.mkdirSync(temporary, { mode: 0o700 });
+  if (process.platform === 'win32') requirePrivate(temporary);
   try {
-    fs.mkdirSync(temporary, { mode: 0o700 });
     const pipEnv = pipEnvironment();
     check(choice.info.executable, ['-I', '-m', 'venv', venv], 'Creating the virtual environment', pipEnv);
     const python = venvPython(venv);
@@ -331,6 +367,20 @@ function findEnvironment(locks, env = process.env, platform = process.platform) 
   return chooseEnvironment(interpreters, locks);
 }
 
+function prepareEnvironment(root, name, buildEnvironment, platform = process.platform) {
+  const environment = path.join(root, name);
+  if (platform === 'win32') requirePrivate(root, platform, 'prepare');
+  if (!fs.existsSync(path.join(environment, 'environment.json'))) buildEnvironment();
+  // The cache may already exist, or another launcher may have published it during setup.
+  if (platform === 'win32') {
+    requirePrivate(environment, platform, 'tree');
+  } else {
+    requirePrivate(root, platform);
+    requirePrivate(environment, platform);
+  }
+  return environment;
+}
+
 function main(argv = process.argv.slice(2)) {
   const locks = readLocks();
   const choice = findEnvironment(locks);
@@ -341,14 +391,8 @@ function main(argv = process.argv.slice(2)) {
   const sources = sourceFiles();
   const root = cacheRoot();
   const name = environmentName(choice, sources, packageVersion());
-  if (fs.existsSync(path.join(root, name, 'environment.json'))) {
-    // Reused only from private folders: anyone who can write there decides what the server runs.
-    requirePrivate(root);
-    requirePrivate(path.join(root, name));
-  } else {
-    build(choice, sources, root, name, locks);
-  }
-  const python = venvPython(path.join(root, name, 'venv'));
+  const environment = prepareEnvironment(root, name, () => build(choice, sources, root, name, locks));
+  const python = venvPython(path.join(environment, 'venv'));
   if (argv[0] === 'setup') {
     log(`ready: ${path.join(root, name)}`);
     return;
@@ -373,7 +417,7 @@ function main(argv = process.argv.slice(2)) {
 }
 
 module.exports = {
-  LauncherError, cacheRoot, chooseEnvironment, describe, environmentName, findEnvironment, main, parseLock, pipEnvironment,
+  LauncherError, cacheRoot, chooseEnvironment, describe, environmentName, findEnvironment, main, parseLock, pipEnvironment, prepareEnvironment,
   probeOptions, pythonCandidates, readLocks, removeStaleBuilds, requirePrivate, requirements, resolveOnPath, sourceFiles,
   supported, unexpectedPackages, unhashedNote, venvPython,
 };

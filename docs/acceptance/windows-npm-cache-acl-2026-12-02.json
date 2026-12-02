@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-02",
+  "date_timezone": "Asia/Tokyo",
+  "kind": "windows_npm_cache_acl_regression",
+  "baseline": "258c41c",
+  "finding_reference": "vulnerability-check-2026-11-30.json",
+  "change": {
+    "scope": "The npm launcher's Windows cache, the parent path and the selected executable environment.",
+    "validation": "Windows PowerShell reads native ACLs on fixed local NTFS or ReFS. The selected cache and environment require expected ownership and no write grants for other accounts. Ancestors must be protected against replacement. The launcher refuses reparse points, unsupported descriptors and any verifier failure or timeout.",
+    "trusted_identities": "The current user, SYSTEM and local administrators are trusted for writes. Windows TrustedInstaller is also trusted on ancestors. An elevated token may use its Administrators default owner.",
+    "migration": "The Windows environment identifier includes the verifier. The first run builds a separate environment instead of reusing a pre-verification cache. The prior environment is retained."
+  },
+  "verification": {
+    "platform": "macOS arm64",
+    "npm_command": "env PC_SCANNER_NPM_E2E=1 PC_SCANNER_NPM_EXPECT_HASHED=1 PC_SCANNER_PYTHON=\"$(pwd)/.venv/bin/python\" npm test",
+    "npm": {"total": 38, "passed": 37, "failed": 0, "skipped": 1},
+    "npm_coverage": "Mocked Windows checks for new and reused environments, verifier refusal, malformed verifier output, timeout and a drive alias. The npm archive includes the verifier. The macOS hash-checked initial install and MCP stdio round trip passed.",
+    "powershell_syntax": "Parsed the verifier with PowerShell 7.4.22 for macOS. The official release archive matched its published SHA-256. This check exercised syntax only.",
+    "python_3_14_command": "env PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m unittest discover -s tests -q",
+    "python_3_14": {"version": "3.14.10", "total": 855, "passed": 838, "failed": 0, "skipped": 17},
+    "python_3_15_command": "env PYTHONDONTWRITEBYTECODE=1 .venv-dev/bin/python -m unittest discover -s tests -q",
+    "python_3_15": {"version": "3.15.2", "total": 855, "passed": 838, "failed": 0, "skipped": 17}
+  },
+  "windows_native": {
+    "status": "not_run",
+    "ci_status": "not_run",
+    "pending": [
+      "Initial installation and reuse with the default and private override cache under Windows PowerShell.",
+      "Refusal of writable descendants and replaceable ancestors using actual Windows ACLs. The Windows-only npm test was skipped on macOS.",
+      "Refusal for an untrusted owner, unreadable permissions and a reparse point using isolated Windows fixtures."
+    ]
+  },
+  "follow_up_2026_12_03": {
+    "finding": "An existing parent could grant other accounts permission to create a missing cache path between validation and setup.",
+    "fix": "Before creating a missing path, apply the full write mask, including inherited grants, to the nearest existing parent. This prevents another account from creating a path component first. If a temporary directory cannot be created or verified, its contents are not recursively deleted.",
+    "test_added": "Extend the Windows-only test to permit an already protected environment below a parent that only allows new siblings and to refuse creating a new cache below that parent. Windows execution remains pending."
+  },
+  "commit_created_during_recording": false,
+  "push_performed_during_recording": false
+}

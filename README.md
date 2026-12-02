@@ -231,6 +231,9 @@ the npm package holds a small launcher, this project's Python code and the lock 
   not used. After installing, an environment whose packages differ from the lock (or that holds a `.pth` file from a
   package) is refused. The cache folder, including a `PC_SCANNER_CACHE_DIR` override, must be yours and writable only
   by you; otherwise the launcher stops instead of reusing what is there.
+- On Windows, the launcher uses Windows PowerShell to check ownership and write permissions on the cache, its parent
+  path and the selected environment's files. Use a local NTFS or ReFS drive with ordinary directories. An unsafe or
+  unreadable permission check stops startup. The first run with these checks builds a new environment alongside the old one.
 - It looks for `python3.15`, `python3.14`, `python3.13` … `python3` (Windows: `py -3.15`, `py -3.14`, `py -3`, `python`) in the absolute folders on
   `PATH` only. It never looks in the current folder (which Windows would otherwise search first) or in relative `PATH`
   entries such as `.`, so a program named like Python in a downloads folder is not run. To choose one, set

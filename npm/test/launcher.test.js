@@ -79,6 +79,9 @@ function discoveryProbes(context, platform, answers, overrides = {}) {
   context.mock.method(fs, 'statSync', () => ({ isFile: () => true }));
   context.mock.method(fs, 'accessSync', () => {});
   context.mock.method(childProcess, 'spawnSync', (command, args, options) => {
+    if (platform === 'win32' && path.win32.basename(command) === 'powershell.exe') {
+      return { status: 0, stdout: 'private\n' }; // OS ACLs are tested separately.
+    }
     calls.push({ command, args, options });
     const key = paths.basename(command).toLowerCase() === 'py.exe' ? args[0] : paths.basename(command);
     const answer = answers[key];
@@ -380,6 +383,99 @@ test('environments are reused only from private folders', { skip: process.platfo
   assert.throws(() => launcher.requirePrivate(path.join(root, 'link')), launcher.LauncherError);
 });
 
+function mockWindowsCacheCheck(context, replies) {
+  const saved = process.env.SystemRoot;
+  process.env.SystemRoot = 'C:\\Windows';
+  context.after(() => {
+    if (saved === undefined) delete process.env.SystemRoot; else process.env.SystemRoot = saved;
+  });
+  const calls = [];
+  context.mock.method(childProcess, 'spawnSync', (command, args, options) => {
+    assert.equal(command, 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe');
+    assert.deepEqual(args.slice(0, 4), ['-NoLogo', '-NoProfile', '-NonInteractive', '-EncodedCommand']);
+    assert.equal(Buffer.from(args[4], 'base64').toString('utf16le'),
+      fs.readFileSync(path.join(ROOT, 'npm', 'windows-cache.ps1'), 'utf8'));
+    calls.push([options.env.PC_SCANNER_ACL_MODE, options.env.PC_SCANNER_ACL_PATH]);
+    return replies.shift();
+  });
+  return calls;
+}
+
+test('Windows cache verifies the root and the entire environment for reuse and for a new build', (context) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-scanner-windows-acl-'));
+  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const name = "cache [test]'";
+  const environment = path.join(root, name);
+  fs.mkdirSync(environment);
+  fs.writeFileSync(path.join(environment, 'environment.json'), '{}');
+  const success = { status: 0, stdout: 'private\r\n' };
+  const calls = mockWindowsCacheCheck(context, [success, success, success, success]);
+  const actual = launcher.prepareEnvironment(root, name, () => assert.fail('A verified environment should be reused'), 'win32');
+  assert.equal(actual, environment);
+  const fresh = path.join(root, 'fresh');
+  assert.equal(launcher.prepareEnvironment(root, 'fresh', () => {
+    assert.deepEqual(calls.at(-1), ['prepare', root]);
+    fs.mkdirSync(fresh);
+    fs.writeFileSync(path.join(fresh, 'environment.json'), '{}');
+  }, 'win32'), fresh);
+  assert.deepEqual(calls, [['prepare', root], ['tree', environment], ['prepare', root], ['tree', fresh]]);
+});
+
+test('Windows refuses an unverified cache before setup and never reuses an unverified environment', (context) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-scanner-windows-acl-'));
+  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const success = { status: 0, stdout: 'private\n' };
+  const refused = { status: 1, stdout: '' };
+  const calls = mockWindowsCacheCheck(context, [refused, success, refused, success,
+    { status: 0, stdout: 'unexpected' }, success, { error: new Error('timeout'), status: null, stdout: null }]);
+  const build = () => assert.fail('An unverified cache or existing environment should not trigger a build');
+  assert.throws(() => launcher.prepareEnvironment(root, 'absent', build, 'win32'), /Cannot verify Windows cache/);
+  const environment = path.join(root, 'existing');
+  fs.mkdirSync(environment);
+  fs.writeFileSync(path.join(environment, 'environment.json'), '{}');
+  for (let i = 0; i < 3; i++) {
+    assert.throws(() => launcher.prepareEnvironment(root, 'existing', build, 'win32'), /Cannot verify Windows cache/);
+  }
+  assert.deepEqual(calls, [['prepare', root], ['prepare', root], ['tree', environment],
+    ['prepare', root], ['tree', environment], ['prepare', root], ['tree', environment]]);
+  assert.equal(fs.readFileSync(path.join(environment, 'environment.json'), 'utf8'), '{}');
+});
+
+test('Windows rejects a drive alias that would hide parent folders from the ACL check', (context) => {
+  const root = path.join(os.tmpdir(), 'pc-scanner-cache-test');
+  const calls = mockWindowsCacheCheck(context, []);
+  context.mock.method(fs.realpathSync, 'native', () => path.join(path.parse(root).root, 'backing-directory'));
+  assert.throws(() => launcher.prepareEnvironment(root, 'cached', () => assert.fail('unexpected build'), 'win32'),
+    /Cannot verify Windows cache/);
+  assert.deepEqual(calls, []);
+});
+
+test('the Windows cache check protects environment files and checks parent rights before creation or reuse',
+  { skip: process.platform !== 'win32' && 'native Windows ACLs' }, (context) => {
+    const container = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-scanner-native-acl-'));
+    context.after(() => fs.rmSync(container, { recursive: true, force: true }));
+    const root = path.join(container, 'cache');
+    const environment = path.join(root, 'environment');
+    const entry = path.join(environment, 'entry.txt');
+    fs.mkdirSync(environment, { recursive: true });
+    fs.writeFileSync(entry, 'fixture');
+    const icacls = path.win32.join(process.env.SystemRoot, 'System32', 'icacls.exe');
+    const acl = (target, ...args) => {
+      const result = childProcess.spawnSync(icacls, [target, ...args], { encoding: 'utf8', windowsHide: true });
+      assert.equal(result.status, 0, result.stdout + result.stderr);
+    };
+    launcher.requirePrivate(environment, 'win32', 'tree');
+    acl(entry, '/grant', '*S-1-1-0:(W)');
+    assert.throws(() => launcher.requirePrivate(environment, 'win32', 'tree'), /Cannot verify Windows cache/);
+    acl(entry, '/remove:g', '*S-1-1-0');
+    acl(container, '/grant', '*S-1-1-0:(AD)');
+    launcher.requirePrivate(environment, 'win32', 'tree');
+    assert.throws(() => launcher.requirePrivate(path.join(container, 'new-cache'), 'win32', 'prepare'), /Cannot verify Windows cache/);
+    acl(container, '/remove:g', '*S-1-1-0');
+    acl(container, '/grant', '*S-1-1-0:(DC)');
+    assert.throws(() => launcher.requirePrivate(environment, 'win32', 'tree'), /Cannot verify Windows cache/);
+  });
+
 test('Python is found by fixed names, or only at an absolute path the owner set', () => {
   assert.deepEqual(launcher.pythonCandidates({}, 'win32').slice(0, 2), [['py', '-3.15'], ['py', '-3.14']]);
   assert.deepEqual(launcher.pythonCandidates({}, 'linux').slice(0, 2), [['python3.15'], ['python3.14']]);
@@ -448,13 +544,13 @@ test('the npm package version matches the Python package', () => {
     version);
 });
 
-test('the package holds only the launcher, the Python sources, the locks and the license', () => {
+test('the package holds only the launcher and its Windows verifier, the Python sources, the locks and the license', () => {
   const result = childProcess.spawnSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'],
     { cwd: ROOT, encoding: 'utf8', shell: process.platform === 'win32' });
   assert.equal(result.status, 0, result.stderr);
   const files = JSON.parse(result.stdout)[0].files.map((file) => file.path).sort();
   const sources = fs.readdirSync(path.join(ROOT, 'pc_scanner')).filter((name) => name.endsWith('.py'))
     .map((name) => `pc_scanner/${name}`);
-  assert.deepEqual(files, ['LICENSE', 'README.ja.md', 'README.md', 'npm/launcher.js', 'package.json', ...sources,
+  assert.deepEqual(files, ['LICENSE', 'README.ja.md', 'README.md', 'npm/launcher.js', 'npm/windows-cache.ps1', 'package.json', ...sources,
     ...LOCK_FILES.map((file) => file.split(path.sep).join('/'))].sort());
 });

@@ -1,0 +1,99 @@
+# Read only. The launcher supplies the path as data, never as PowerShell source.
+$ErrorActionPreference = 'Stop'
+
+try {
+    $path = [IO.Path]::GetFullPath($env:PC_SCANNER_ACL_PATH)
+    $mode = $env:PC_SCANNER_ACL_MODE
+    $anchor = [IO.Path]::GetPathRoot($path)
+    if ($anchor -notmatch '^[A-Za-z]:\\$' -or $mode -notin @('prepare', 'directory', 'tree')) {
+        throw 'Not a local cache path'
+    }
+    $drive = [IO.DriveInfo]::new($anchor)
+    if ($drive.DriveType -ne [IO.DriveType]::Fixed -or $drive.DriveFormat -notin @('NTFS', 'ReFS')) {
+        throw 'Cache requires a local fixed NTFS or ReFS volume'
+    }
+    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+    $userSid = $identity.User.Value
+    $administrators = 'S-1-5-32-544'
+    $system = 'S-1-5-18'
+    $installer = 'S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464'
+    $principal = [Security.Principal.WindowsPrincipal]::new($identity)
+    $cacheOwners = @($userSid)
+    if ($identity.Owner.Value -eq $administrators -and $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+        $cacheOwners += $administrators
+    }
+    $trusted = @($userSid, $system, $administrators)
+    $trustedAncestors = $trusted + $installer
+    $sections = [Security.AccessControl.AccessControlSections]'Access,Owner'
+    # Write data/append/EA/attributes, delete/delete-child, WRITE_DAC/WRITE_OWNER and generic write/all.
+    $writeMask = 0x500D0156
+    # Adding a new sibling to an ancestor does not give the caller rights over the verified child.
+    $ancestorMask = $writeMask -band (-bnot 6)
+
+    function Test-CacheEntry($entry, $attributes, [bool]$ancestor, [bool]$creatingChild = $false) {
+        # Reparse, offline and recall-on-access flags. Do not traverse or hydrate them.
+        if ($attributes -band 0x441400) { throw 'Unsupported cache entry' }
+        if ($attributes -band [IO.FileAttributes]::Directory) {
+            $security = [IO.Directory]::GetAccessControl($entry, $sections)
+        } else {
+            $security = [IO.File]::GetAccessControl($entry, $sections)
+        }
+        # Raw ACL preserves unknown ACE types and distinguishes a null ACL (everyone has access).
+        $raw = [Security.AccessControl.RawSecurityDescriptor]::new($security.GetSecurityDescriptorBinaryForm(), 0)
+        $writers = $trusted
+        $owners = $cacheOwners
+        $mask = $writeMask
+        if ($ancestor) {
+            $writers = $trustedAncestors
+            $owners = $trustedAncestors
+            if (-not $creatingChild) { $mask = $ancestorMask }
+        }
+        if ($null -eq $raw.Owner -or $raw.Owner.Value -notin $owners -or $null -eq $raw.DiscretionaryAcl) {
+            throw 'Unverified cache ownership or ACL'
+        }
+        foreach ($ace in $raw.DiscretionaryAcl) {
+            $inheritOnly = $ace.AceFlags -band [Security.AccessControl.AceFlags]::InheritOnly
+            if ($inheritOnly -and $ancestor -and -not $creatingChild) { continue }
+            if ($ace.AceType -eq [Security.AccessControl.AceType]::AccessDenied) { continue }
+            if ($ace.AceType -ne [Security.AccessControl.AceType]::AccessAllowed) { throw 'Unsupported cache ACL entry' }
+            if ($inheritOnly -and $ace.SecurityIdentifier.Value -eq 'S-1-3-0') { continue } # Creator Owner
+            if (($ace.AccessMask -band $mask) -and $ace.SecurityIdentifier.Value -notin $writers) {
+                throw 'Another account can change the cache'
+            }
+        }
+    }
+
+    function Test-CacheTree($folder) {
+        foreach ($entry in [IO.Directory]::EnumerateFileSystemEntries($folder)) {
+            $attributes = [IO.File]::GetAttributes($entry)
+            Test-CacheEntry $entry $attributes $false
+            if ($attributes -band [IO.FileAttributes]::Directory) { Test-CacheTree $entry }
+        }
+    }
+
+    $directories = [Collections.Generic.Stack[string]]::new()
+    for ($directory = [IO.DirectoryInfo]::new($path); $null -ne $directory; $directory = $directory.Parent) {
+        $directories.Push($directory.FullName)
+    }
+    if ($directories.Count -lt 2) { throw 'A drive root cannot be used as a cache' }
+    $parent = $null
+    while ($directories.Count -gt 0) {
+        $entry = $directories.Pop()
+        try {
+            $attributes = [IO.File]::GetAttributes($entry)
+        } catch [IO.FileNotFoundException], [IO.DirectoryNotFoundException] {
+            if ($mode -ne 'prepare' -or $null -eq $parent) { throw }
+            # Another account must not be able to create one of the missing directories first.
+            Test-CacheEntry $parent ([IO.File]::GetAttributes($parent)) $true $true
+            break
+        }
+        if (-not ($attributes -band [IO.FileAttributes]::Directory)) { throw 'Not a cache directory' }
+        Test-CacheEntry $entry $attributes ($directories.Count -gt 0)
+        $parent = $entry
+    }
+    if ($mode -eq 'tree') { Test-CacheTree $path }
+    [Console]::Out.WriteLine('private')
+    exit 0
+} catch {
+    exit 1
+}

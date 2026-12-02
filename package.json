@@ -26,6 +26,7 @@
   },
   "files": [
     "npm/launcher.js",
+    "npm/windows-cache.ps1",
     "pc_scanner/*.py",
     "requirements-agent.lock",
     "profiles/*/requirements-agent.lock"
