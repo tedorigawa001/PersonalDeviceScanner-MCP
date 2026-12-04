@@ -145,6 +145,29 @@ function cacheRoot(env = process.env, platform = process.platform, home = os.hom
   return root;
 }
 
+/** One line on why the Windows cache check did not confirm a folder, for the refusal message. */
+function windowsCheckReason(result) {
+  if (result.error) return `PowerShell did not finish (${result.error.code || result.error.message})`;
+  const stderr = String(result.stderr ?? '');
+  // The verifier writes its own reason on a line of its own.
+  const own = stderr.split(/\r?\n/).find((line) => line.startsWith('refused: '));
+  let reason = own ? own.slice('refused: '.length) : '';
+  if (!reason) {
+    // PowerShell reports its own startup and parse errors as text or, when redirected, as CLIXML.
+    const errors = [...stderr.matchAll(/<S S="Error">([^<]*)<\/S>/g)].map((match) => match[1]);
+    const detail = (errors.length ? errors.join(' ') : stderr)
+      .replace(/_x([0-9A-Fa-f]{4})_/g, (_, code) => String.fromCharCode(parseInt(code, 16)))
+      .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+      .replace(/&amp;/g, '&');
+    reason = result.status === 0 ? 'PowerShell did not confirm the folder'
+      : `PowerShell exited with ${result.status ?? result.signal}`;
+    if (detail.trim()) reason += `: ${detail}`;
+  }
+  // One line without terminal control characters, whatever PowerShell or a folder name contained.
+  reason = reason.replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return reason.length > 400 ? `${reason.slice(0, 400)}...` : reason;
+}
+
 /** A folder holding environments the server will run: a real folder of this user that others cannot change. */
 function requirePrivate(folder, platform = process.platform, mode = 'directory') {
   if (platform === 'win32') {
@@ -161,7 +184,7 @@ function requirePrivate(folder, platform = process.platform, mode = 'directory')
         throw new Error('Unverified volume root');
       }
     } catch {
-      throw new LauncherError(refusal);
+      throw new LauncherError(`${refusal} Reason: the folder is not on a drive letter, or its drive is substituted or unavailable.`);
     }
     const system = path.win32.join(windows, 'System32');
     const powershell = path.win32.join(system, 'WindowsPowerShell', 'v1.0', 'powershell.exe');
@@ -172,7 +195,7 @@ function requirePrivate(folder, platform = process.platform, mode = 'directory')
       env: { SystemRoot: windows, WINDIR: windows, PC_SCANNER_ACL_PATH: folder, PC_SCANNER_ACL_MODE: mode },
     });
     if (result.error || result.status !== 0 || result.stdout?.trim() !== 'private') {
-      throw new LauncherError(refusal);
+      throw new LauncherError(`${refusal} Reason: ${windowsCheckReason(result)}`);
     }
     return;
   }

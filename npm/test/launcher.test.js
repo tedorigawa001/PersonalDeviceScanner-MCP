@@ -441,12 +441,43 @@ test('Windows refuses an unverified cache before setup and never reuses an unver
   assert.equal(fs.readFileSync(path.join(environment, 'environment.json'), 'utf8'), '{}');
 });
 
+test('a Windows refusal gives the reason from the verifier, PowerShell, its exit code or a timeout', (context) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-scanner-windows-acl-'));
+  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  assert.match(fs.readFileSync(path.join(ROOT, 'npm', 'windows-cache.ps1'), 'utf8'),
+    /\[Console\]::Error\.WriteLine\('refused: ' \+/);
+  const cases = [
+    [{ status: 1, stdout: '', stderr: 'refused: Another account S-1-1-0 can change cache entry C:\\cache\\x '
+      + '(access 0x00000002, flags None)\r\n' },
+    /cannot modify\. Reason: Another account S-1-1-0 can change cache entry C:\\cache\\x \(access 0x00000002, flags None\)$/],
+    [{ status: 1, stdout: '', stderr: '#< CLIXML\r\n<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">'
+      + '<S S="Error">Missing closing &apos;}&apos;_x000D__x000A_</S></Objs>' }, /Reason: PowerShell exited with 1: Missing closing '}'$/],
+    [{ status: 3221225477, stdout: '', stderr: '' }, /Reason: PowerShell exited with 3221225477$/],
+    [{ status: 0, stdout: 'unexpected', stderr: '' }, /Reason: PowerShell did not confirm the folder$/],
+    [{ error: Object.assign(new Error('spawnSync powershell.exe ETIMEDOUT'), { code: 'ETIMEDOUT' }), status: null, stdout: null },
+      /Reason: PowerShell did not finish \(ETIMEDOUT\)$/],
+    [{ status: 1, stdout: '', stderr: "refused: Untrusted owner 'S-1-5-21-1' of cache entry C:\\a\u001b[31m\u0007b\r\n" },
+      /Reason: Untrusted owner 'S-1-5-21-1' of cache entry C:\\a \[31m b$/],
+    [{ status: 1, stdout: '', stderr: `refused: ${'x'.repeat(500)}` }, new RegExp(`Reason: ${'x'.repeat(400)}\\.\\.\\.$`)],
+  ];
+  const calls = mockWindowsCacheCheck(context, cases.map(([reply]) => reply));
+  for (const [, expected] of cases) {
+    assert.throws(() => launcher.requirePrivate(root, 'win32'), (error) => {
+      assert.ok(error instanceof launcher.LauncherError);
+      assert.match(error.message, expected);
+      assert.doesNotMatch(error.message, /[\u0000-\u001f\u007f-\u009f]/);
+      return true;
+    });
+  }
+  assert.equal(calls.length, cases.length);
+});
+
 test('Windows rejects a drive alias that would hide parent folders from the ACL check', (context) => {
   const root = path.join(os.tmpdir(), 'pc-scanner-cache-test');
   const calls = mockWindowsCacheCheck(context, []);
   context.mock.method(fs.realpathSync, 'native', () => path.join(path.parse(root).root, 'backing-directory'));
   assert.throws(() => launcher.prepareEnvironment(root, 'cached', () => assert.fail('unexpected build'), 'win32'),
-    /Cannot verify Windows cache/);
+    /Cannot verify Windows cache.*Reason: the folder is not on a drive letter, or its drive is substituted/);
   assert.deepEqual(calls, []);
 });
 

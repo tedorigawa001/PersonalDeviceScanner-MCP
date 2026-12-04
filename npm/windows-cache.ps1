@@ -6,11 +6,11 @@ try {
     $mode = $env:PC_SCANNER_ACL_MODE
     $anchor = [IO.Path]::GetPathRoot($path)
     if ($anchor -notmatch '^[A-Za-z]:\\$' -or $mode -notin @('prepare', 'directory', 'tree')) {
-        throw 'Not a local cache path'
+        throw "Not a local cache path for mode '$mode': $path"
     }
     $drive = [IO.DriveInfo]::new($anchor)
     if ($drive.DriveType -ne [IO.DriveType]::Fixed -or $drive.DriveFormat -notin @('NTFS', 'ReFS')) {
-        throw 'Cache requires a local fixed NTFS or ReFS volume'
+        throw "Cache requires a local fixed NTFS or ReFS volume: $anchor is $($drive.DriveType) $($drive.DriveFormat)"
     }
     $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
     $userSid = $identity.User.Value
@@ -29,8 +29,12 @@ try {
     $ancestorMask = $writeMask -band (-bnot 6)
 
     function Test-CacheEntry($entry, $attributes, [bool]$ancestor, [bool]$creatingChild = $false) {
+        $role = 'cache entry'
+        if ($ancestor) { $role = 'parent folder' }
         # Reparse, offline and recall-on-access flags. Do not traverse or hydrate them.
-        if ($attributes -band 0x441400) { throw 'Unsupported cache entry' }
+        if ($attributes -band 0x441400) {
+            throw ('Unsupported attributes 0x{0:X} (reparse point, offline or recall on access) on {1} {2}' -f [int]$attributes, $role, $entry)
+        }
         if ($attributes -band [IO.FileAttributes]::Directory) {
             $security = [IO.Directory]::GetAccessControl($entry, $sections)
         } else {
@@ -46,17 +50,21 @@ try {
             $owners = $trustedAncestors
             if (-not $creatingChild) { $mask = $ancestorMask }
         }
-        if ($null -eq $raw.Owner -or $raw.Owner.Value -notin $owners -or $null -eq $raw.DiscretionaryAcl) {
-            throw 'Unverified cache ownership or ACL'
+        if ($null -eq $raw.Owner -or $raw.Owner.Value -notin $owners) {
+            throw "Untrusted owner '$($raw.Owner)' of $role $entry"
         }
+        if ($null -eq $raw.DiscretionaryAcl) { throw "No access list (everyone has access) on $role $entry" }
         foreach ($ace in $raw.DiscretionaryAcl) {
             $inheritOnly = $ace.AceFlags -band [Security.AccessControl.AceFlags]::InheritOnly
             if ($inheritOnly -and $ancestor -and -not $creatingChild) { continue }
             if ($ace.AceType -eq [Security.AccessControl.AceType]::AccessDenied) { continue }
-            if ($ace.AceType -ne [Security.AccessControl.AceType]::AccessAllowed) { throw 'Unsupported cache ACL entry' }
+            if ($ace.AceType -ne [Security.AccessControl.AceType]::AccessAllowed) {
+                throw "Unsupported access entry type $($ace.AceType) on $role $entry"
+            }
             if ($inheritOnly -and $ace.SecurityIdentifier.Value -eq 'S-1-3-0') { continue } # Creator Owner
             if (($ace.AccessMask -band $mask) -and $ace.SecurityIdentifier.Value -notin $writers) {
-                throw 'Another account can change the cache'
+                throw ('Another account {0} can change {1} {2} (access 0x{3:X8}, flags {4})' -f
+                    $ace.SecurityIdentifier.Value, $role, $entry, $ace.AccessMask, $ace.AceFlags)
             }
         }
     }
@@ -73,7 +81,7 @@ try {
     for ($directory = [IO.DirectoryInfo]::new($path); $null -ne $directory; $directory = $directory.Parent) {
         $directories.Push($directory.FullName)
     }
-    if ($directories.Count -lt 2) { throw 'A drive root cannot be used as a cache' }
+    if ($directories.Count -lt 2) { throw "A drive root cannot be used as a cache: $path" }
     $parent = $null
     while ($directories.Count -gt 0) {
         $entry = $directories.Pop()
@@ -85,7 +93,7 @@ try {
             Test-CacheEntry $parent ([IO.File]::GetAttributes($parent)) $true $true
             break
         }
-        if (-not ($attributes -band [IO.FileAttributes]::Directory)) { throw 'Not a cache directory' }
+        if (-not ($attributes -band [IO.FileAttributes]::Directory)) { throw "Not a cache directory: $entry" }
         Test-CacheEntry $entry $attributes ($directories.Count -gt 0)
         $parent = $entry
     }
@@ -93,5 +101,7 @@ try {
     [Console]::Out.WriteLine('private')
     exit 0
 } catch {
+    # One line for the launcher's refusal message: the entry and the account, attribute or error that failed.
+    [Console]::Error.WriteLine('refused: ' + ($_.Exception.Message -replace '\s+', ' ').Trim())
     exit 1
 }

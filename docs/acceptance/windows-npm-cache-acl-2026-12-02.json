@@ -23,7 +23,7 @@
   },
   "windows_native": {
     "status": "not_run",
-    "ci_status": "not_run",
+    "ci_status": "failed; see ci_follow_up",
     "pending": [
       "Initial installation and reuse with the default and private override cache under Windows PowerShell.",
       "Refusal of writable descendants and replaceable ancestors using actual Windows ACLs. The Windows-only npm test was skipped on macOS.",
@@ -47,6 +47,34 @@
       "npm_skipped": "The Windows-only test, and the end-to-end test that installs packages from PyPI.",
       "python_3_14": {"version": "3.14.10", "total": 855, "passed": 838, "failed": 0, "skipped": 17},
       "python_3_15": {"version": "3.15.2", "total": 855, "passed": 838, "failed": 0, "skipped": 17},
+      "powershell_syntax": "Not rechecked. PowerShell is not available on this Mac; Windows CI runs the verifier."
+    }
+  },
+  "ci_follow_up": {
+    "date": "2026-12-04",
+    "run": "47345638657",
+    "commit": "758f632",
+    "result": "18 of 22 jobs passed. All four Windows npm launcher jobs failed the same three tests.",
+    "build": "passed",
+    "python": "855 tests in each of 9 jobs, skipping 17 on macOS, 47 on Ubuntu and 239 on Windows.",
+    "npm_macos_ubuntu": {"jobs": 8, "total": 38, "passed": 37, "failed": 0, "skipped": 1},
+    "npm_windows": {"jobs": 4, "total": 38, "passed": 33, "failed": 3, "skipped": 2},
+    "failures": [
+      "The native Windows ACL test was refused at its first tree check, before the Administrators owner step.",
+      "The stale build test kept an old build because the check before removal refused it.",
+      "The end-to-end test stopped with exit code 2 because the check before creating the cache refused it."
+    ],
+    "observation": "Every refusal concerned a new folder under the runner's temporary folder. This was the first Windows run of the verifier, and it returned only exit code 1, so the reason was not recorded.",
+    "cause": "Not identified. Candidates are Windows PowerShell startup with the reduced environment, an unexpected owner, access list or attribute on a parent folder, and a write grant inherited from the temporary folder.",
+    "release_impact": "No release contains the verifier. Do not release until Windows CI passes.",
+    "change_after_ci": "On refusal the verifier writes one line naming the entry and the owner, account and access, attributes or error involved. The launcher adds that line, a PowerShell error, the exit code or a timeout to the refusal message, without control characters and limited to 400 characters. A test on every platform covers each reason with a mocked PowerShell. Both READMEs say the error gives the reason.",
+    "environment_identifier": "The verifier changed again, so the Windows environment identifier changes. No release contains an earlier verifier.",
+    "verification_after_change": {
+      "platform": "macOS arm64",
+      "npm": {"total": 39, "passed": 37, "failed": 0, "skipped": 2},
+      "npm_skipped": "The Windows-only test, and the end-to-end test that installs packages from PyPI.",
+      "regression_check": "The new reason test and the updated drive alias test both failed against the launcher before this change.",
+      "python": "Python code is unchanged. The record tests passed on Python 3.14.10 and 3.15.2.",
       "powershell_syntax": "Not rechecked. PowerShell is not available on this Mac; Windows CI runs the verifier."
     }
   },

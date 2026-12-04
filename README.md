@@ -234,7 +234,8 @@ the npm package holds a small launcher, this project's Python code and the lock 
 - On Windows, the launcher uses Windows PowerShell to check ownership and write permissions on the cache, its parent
   path and the selected environment's files. Use a local NTFS or ReFS drive with ordinary directories. The cache may
   belong to you or to the Administrators group, as it does after a setup from an administrator terminal. An unsafe or
-  unreadable permission check stops startup. The first run with these checks builds a new environment alongside the old one.
+  unreadable permission check stops startup, and the error gives the reason. The first run with these checks builds a
+  new environment alongside the old one.
 - It looks for `python3.15`, `python3.14`, `python3.13` … `python3` (Windows: `py -3.15`, `py -3.14`, `py -3`, `python`) in the absolute folders on
   `PATH` only. It never looks in the current folder (which Windows would otherwise search first) or in relative `PATH`
   entries such as `.`, so a program named like Python in a downloads folder is not run. To choose one, set
