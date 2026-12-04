@@ -84,7 +84,30 @@
     "memory": "At each sample, one macOS ps query provides process identifiers, parent relationships and RSS in KiB. Sum only the benchmark worker and its descendants at that sample, and report the largest observed sum in bytes. The measurement process is outside the counted tree. Scan calls and short version queries are included in the process tree when sampled.",
     "target_sampling_interval_seconds": 0.1,
     "memory_limitations": "Actual intervals are recorded per run. Sampling can miss short peaks, and summed RSS can count shared pages more than once. Separate kernel high-water RSS counters are recorded for context; their maxima are never added together.",
-    "timing_limitations": "This is one machine, one synthetic corpus and two repetitions per mode. OS caches were not flushed, and concurrent activity and temperature were not controlled. The benchmark is not a full-run measurement of the single-file mode."
+    "timing_limitations": "This is one machine, one synthetic corpus and two repetitions per mode. OS caches were not flushed, and concurrent activity and temperature were not controlled. The benchmark is not a full-run measurement of the single-file mode. The first pair took about twice as long as the second pair. This is not treated as an order effect, and its cause was not identified.",
+    "concurrent_load": {
+      "description": "Separate full test runs for the Windows/npm work used the same Mac during the benchmark. Each ran the Python 3.14 and 3.15 unit test suites and the npm launcher tests one after another.",
+      "windows_utc": [
+        {
+          "started_about": "2026-12-04T12:07:56Z",
+          "ended_about": "2026-12-04T12:13:46Z",
+          "order": "Python 3.14, Python 3.15, npm"
+        },
+        {
+          "started_about": "2026-12-04T12:15:53Z",
+          "ended_about": "2026-12-04T12:20:41Z",
+          "order": "npm, Python 3.14, Python 3.15"
+        }
+      ],
+      "time_source": "Start times come from the command log of that work. End times are the last modification of each test output file, so both are approximate to a few seconds.",
+      "overlap_seconds": {
+        "single-1": 120,
+        "grouped-1": 120,
+        "grouped-2": 129,
+        "single-2": 104
+      },
+      "overlap_note": "grouped-1 overlapped for about 66 s at its start and about 54 s at its end. The second pair overlapped almost entirely and was still faster than the first, so this load does not explain the difference between the pairs."
+    }
   },
   "observed": {
     "single-1": {
@@ -268,6 +291,22 @@
       }
     },
     "observed_full_corpus_in_single_file_mode": false
+  },
+  "within_pair_throughput_ratio": {
+    "formula": "Within each pair, finished targets per wall second in grouped mode divided by the same rate in single-file mode.",
+    "assumption": "The single-file rate comes from 9 and 17 finished targets and includes initial setup and cancellation overhead, so each ratio is an estimate.",
+    "pairs": {
+      "single-1/grouped-1": {
+        "grouped_targets_per_second": 4.142,
+        "single_file_targets_per_second": 0.0749,
+        "ratio": 55.3
+      },
+      "grouped-2/single-2": {
+        "grouped_targets_per_second": 7.911,
+        "single_file_targets_per_second": 0.1415,
+        "ratio": 55.9
+      }
+    }
   },
   "aggregation_check": "All four runs and their raw samples finished before the final whole-worktree assertion detected concurrent edits in the separate Windows/npm work. The scanner package matched the recorded commit. The four saved runs were verified against the raw timing, process and RSS records and then aggregated without repeating any run.",
   "preservation": {
