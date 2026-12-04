@@ -105,6 +105,7 @@
     "commit": "c913689",
     "result": "All four Windows npm launcher jobs passed. This was the first CI run in which the verifier evaluated owners and access lists on Windows.",
     "jobs_when_recorded": "16 of 22 jobs had passed and none had failed. Six macOS jobs were still waiting for a runner.",
+    "final_jobs": "21 of 22 jobs passed and none failed. Test (macos-latest, Python 3.14) was cancelled while still waiting for a runner, because the push of the recording commit started a newer run on main and the workflow cancels the older run in progress. ci_follow_up_4 ran the same code in that job.",
     "python": "855 tests in each finished job, skipping 17 on macOS, 47 on Ubuntu and 239 on Windows.",
     "npm_windows": {"jobs": 4, "total": 40, "passed": 38, "failed": 0, "skipped": 2},
     "npm_windows_skipped": "The two POSIX-only tests.",
@@ -118,6 +119,17 @@
       "Initial installation and reuse with a private override cache."
     ],
     "release_impact": "Windows CI now passes. The real Windows checks in windows_native.pending remain."
+  },
+  "ci_follow_up_4": {
+    "date": "2026-12-04",
+    "run": "47352656124",
+    "commit": "d459ca4",
+    "code_change_from_previous_run": "None. The commit changed only this record and the backlog.",
+    "result": "All 22 jobs passed, including the macOS Python 3.14 job cancelled in ci_follow_up_3.",
+    "python": "855 tests in each of 9 jobs, skipping 17 on macOS, 47 on Ubuntu and 239 on Windows.",
+    "npm_windows": {"jobs": 4, "total": 40, "passed": 38, "failed": 0, "skipped": 2},
+    "npm_macos_ubuntu": {"jobs": 8, "total": 40, "passed": 39, "failed": 0, "skipped": 1},
+    "note": "Windows npm launcher jobs passed in two consecutive runs."
   },
   "commit_created_during_recording": false,
   "push_performed_during_recording": false
