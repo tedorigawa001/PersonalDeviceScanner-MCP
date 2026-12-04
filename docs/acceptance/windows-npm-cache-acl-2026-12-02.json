@@ -23,10 +23,9 @@
   },
   "windows_native": {
     "status": "not_run",
-    "ci_status": "failed; see ci_follow_up",
+    "ci_status": "passed in run 47350372087 after two failed runs; see ci_follow_up_3",
     "pending": [
-      "Initial installation and reuse with the default and private override cache under Windows PowerShell.",
-      "Refusal of writable descendants and replaceable ancestors using actual Windows ACLs. The Windows-only npm test was skipped on macOS.",
+      "Initial installation and reuse with the default cache under Windows PowerShell.",
       "Refusal for an untrusted owner, unreadable permissions and a reparse point using isolated Windows fixtures.",
       "Reuse from a normal session of a cache that was set up from an administrator session."
     ]
@@ -99,6 +98,26 @@
       "python": "Python code is unchanged. The record tests passed on Python 3.14.10 and 3.15.2.",
       "powershell_runtime": "Not run. PowerShell is not available on this Mac, and only Windows PowerShell 5.1 shows this behaviour; Windows CI runs the verifier."
     }
+  },
+  "ci_follow_up_3": {
+    "date": "2026-12-04",
+    "run": "47350372087",
+    "commit": "c913689",
+    "result": "All four Windows npm launcher jobs passed. This was the first CI run in which the verifier evaluated owners and access lists on Windows.",
+    "jobs_when_recorded": "16 of 22 jobs had passed and none had failed. Six macOS jobs were still waiting for a runner.",
+    "python": "855 tests in each finished job, skipping 17 on macOS, 47 on Ubuntu and 239 on Windows.",
+    "npm_windows": {"jobs": 4, "total": 40, "passed": 38, "failed": 0, "skipped": 2},
+    "npm_windows_skipped": "The two POSIX-only tests.",
+    "npm_ubuntu": {"jobs": 4, "total": 40, "passed": 39, "failed": 0, "skipped": 1},
+    "native_acl_test": "Passed in all four jobs. No job reported the not-elevated diagnostic, so each handed the environment to Administrators and passed the tree check. A write grant for Everyone on a file, new subfolders allowed on the parent of a new cache, and a delete-child grant on a parent were refused.",
+    "end_to_end": "Passed in all four jobs with PC_SCANNER_NPM_E2E=1: install from the packed tarball, first setup from PyPI into a private override cache under the runner's temporary folder, an MCP round trip and later reuse. It took 32.8 to 100.6 s including the PyPI install.",
+    "timing": "The native ACL test took 4.4 to 22.3 s for about six verifier calls and the icacls changes. In the first CI run one cold verifier call took about 15 s, half of the 30 s limit.",
+    "elevation": "GitHub Actions runs elevated, so these runs do not show reuse from a normal session.",
+    "pending_covered_by_ci": [
+      "Refusal of writable descendants and replaceable ancestors using actual Windows ACLs.",
+      "Initial installation and reuse with a private override cache."
+    ],
+    "release_impact": "Windows CI now passes. The real Windows checks in windows_native.pending remain."
   },
   "commit_created_during_recording": false,
   "push_performed_during_recording": false
