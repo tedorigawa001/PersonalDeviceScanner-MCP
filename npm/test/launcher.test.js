@@ -450,7 +450,7 @@ test('Windows rejects a drive alias that would hide parent folders from the ACL 
   assert.deepEqual(calls, []);
 });
 
-test('the Windows cache check protects environment files and checks parent rights before creation or reuse',
+test('the Windows cache check protects environment files, accepts an Administrators owner and checks parent rights',
   { skip: process.platform !== 'win32' && 'native Windows ACLs' }, (context) => {
     const container = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-scanner-native-acl-'));
     context.after(() => fs.rmSync(container, { recursive: true, force: true }));
@@ -465,6 +465,16 @@ test('the Windows cache check protects environment files and checks parent right
       assert.equal(result.status, 0, result.stdout + result.stderr);
     };
     launcher.requirePrivate(environment, 'win32', 'tree');
+    // A setup from an administrator session leaves Administrators as the owner; a normal session must still accept it.
+    // Only an elevated run, as on CI, can hand the files to Administrators.
+    const owner = childProcess.spawnSync(icacls, [environment, '/setowner', '*S-1-5-32-544', '/T'],
+      { encoding: 'utf8', windowsHide: true });
+    if (owner.status === 0) {
+      launcher.requirePrivate(environment, 'win32', 'tree');
+    } else {
+      assert.notEqual(process.env.GITHUB_ACTIONS, 'true', `CI runs elevated: ${owner.stdout}${owner.stderr}`);
+      context.diagnostic('not elevated, so an Administrators owner was not checked');
+    }
     acl(entry, '/grant', '*S-1-1-0:(W)');
     assert.throws(() => launcher.requirePrivate(environment, 'win32', 'tree'), /Cannot verify Windows cache/);
     acl(entry, '/remove:g', '*S-1-1-0');

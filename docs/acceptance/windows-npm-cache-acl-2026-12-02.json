@@ -27,13 +27,28 @@
     "pending": [
       "Initial installation and reuse with the default and private override cache under Windows PowerShell.",
       "Refusal of writable descendants and replaceable ancestors using actual Windows ACLs. The Windows-only npm test was skipped on macOS.",
-      "Refusal for an untrusted owner, unreadable permissions and a reparse point using isolated Windows fixtures."
+      "Refusal for an untrusted owner, unreadable permissions and a reparse point using isolated Windows fixtures.",
+      "Reuse from a normal session of a cache that was set up from an administrator session."
     ]
   },
   "follow_up_2026_12_03": {
     "finding": "An existing parent could grant other accounts permission to create a missing cache path between validation and setup.",
     "fix": "Before creating a missing path, apply the full write mask, including inherited grants, to the nearest existing parent. This prevents another account from creating a path component first. If a temporary directory cannot be created or verified, its contents are not recursively deleted.",
     "test_added": "Extend the Windows-only test to permit an already protected environment below a parent that only allows new siblings and to refuse creating a new cache below that parent. Windows execution remains pending."
+  },
+  "follow_up_2026_12_04": {
+    "finding": "A setup from an elevated administrator session leaves the Administrators group as the owner of the cache and environment. The verifier accepted that owner only while the current session was elevated, so a later normal session of the same user refused the cache with a message about other accounts.",
+    "fix": "The cache and environment may be owned by the current user or the Administrators group in every session. Administrators were already trusted to write, so no other account gains trust. Ancestor owners are unchanged. Both READMEs state the two owners.",
+    "test_added": "The Windows-only test hands the environment to Administrators with icacls and requires the tree check to pass. GitHub Actions runs elevated and must complete that step; a local run that cannot change the owner reports a diagnostic. An elevated run also accepted that owner before this fix, so the normal-session case is in the Windows pending list.",
+    "environment_identifier": "The Windows environment identifier includes the verifier, so this change selects another identifier. No release contains the earlier verifier.",
+    "verification": {
+      "platform": "macOS arm64",
+      "npm": {"total": 38, "passed": 36, "failed": 0, "skipped": 2},
+      "npm_skipped": "The Windows-only test, and the end-to-end test that installs packages from PyPI.",
+      "python_3_14": {"version": "3.14.10", "total": 855, "passed": 838, "failed": 0, "skipped": 17},
+      "python_3_15": {"version": "3.15.2", "total": 855, "passed": 838, "failed": 0, "skipped": 17},
+      "powershell_syntax": "Not rechecked. PowerShell is not available on this Mac; Windows CI runs the verifier."
+    }
   },
   "commit_created_during_recording": false,
   "push_performed_during_recording": false

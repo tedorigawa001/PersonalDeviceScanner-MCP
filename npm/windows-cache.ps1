@@ -17,11 +17,9 @@ try {
     $administrators = 'S-1-5-32-544'
     $system = 'S-1-5-18'
     $installer = 'S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464'
-    $principal = [Security.Principal.WindowsPrincipal]::new($identity)
-    $cacheOwners = @($userSid)
-    if ($identity.Owner.Value -eq $administrators -and $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-        $cacheOwners += $administrators
-    }
+    # A setup from an administrator session leaves Administrators as the owner, and a later normal session must still
+    # accept it. Administrators are trusted to write anyway, so their ownership adds no other account.
+    $cacheOwners = @($userSid, $administrators)
     $trusted = @($userSid, $system, $administrators)
     $trustedAncestors = $trusted + $installer
     $sections = [Security.AccessControl.AccessControlSections]'Access,Owner'
