@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-04",
+  "date_timezone": "Asia/Tokyo",
+  "kind": "offline frozen ClamAV archive restore preflight",
+  "status": "Blocked: the existing TAR files and companion manifests were not located. The recorded references matched; restore and independent disk replication remain unverified.",
+  "source_commit": "b438ccc8655d50eaf0365b00d1649e94800db611",
+  "design": "../clamav-preserved-stage-recovery-design.md",
+  "related_records": [
+    "clamav-cld-stage-investigation-2026-11-10.json",
+    "freshclam-429-recovery-linux-2026-11-10.json",
+    "freshclam-http-seconds-cached-recovery-linux-2026-11-12.json",
+    "clamav-readmission-cvd-baseline-macos-2026-12-04.json"
+  ],
+  "search": {
+    "original_archive_location": "Private Mac temporary evidence directory identified from the recording session",
+    "original_evidence_directory_present": false,
+    "original_locator_file_present": false,
+    "additional_scope": "Name-based search of readable local user storage, system and per-user temporary folders, mounted external storage and the local Spotlight index. Docker storage was excluded.",
+    "matching_archives_or_manifests_found": 0,
+    "local_APFS_snapshots_on_checked_volumes": 0,
+    "time_machine_destinations_configured": 0,
+    "limitation": "No matching copy was located in the checked scope. This does not establish deletion or the absence of a copy on another medium, under a different name, or outside readable locations."
+  },
+  "expected_sha256_from_prior_record": {
+    "case-before.tar": "a83d2b4320ddffc274c734133cb72fd6091bae95aae6eb6851b6332921eb0b61",
+    "case-after.tar": "2bde9ee8bac3bda598949e841133fca4c4e3c1302b96f41ab9eea8c2698df360",
+    "case-before-manifest.json": "9fa7715d4f54b20e211073123d24739dbbfbf8929229f1a60c5c1fbbdb3a33d6",
+    "case-after-manifest.json": "2f5a7660acdfb48696132b6684f6b82ae29e77da12f66fa447b5b8837bc1b308"
+  },
+  "record_only_checks": {
+    "prior_record_file_sha256_matches": 5,
+    "recorded_stage_paths_and_permissions_checked": 7,
+    "recorded_stage_directory_mode": "0700",
+    "recorded_stage_file_mode": "0600",
+    "recorded_source_uid": 10001,
+    "recorded_source_gid": 10001,
+    "frozen_store_label": "http-seconds",
+    "provider_sync": {
+      "stage": "stage-144558a2c2a5df12bd72db4e0533534e",
+      "relative_stage_source": "db/freshclam.dat",
+      "status": "synced",
+      "canonical_provider_stage_source_and_journal_share_recorded_sha256": "d1cff6220551a5498551abc20e3049bc53b4387d88a66517d21892be76e6e89d"
+    },
+    "matching_recorded_frozen_wait": {
+      "pending": true,
+      "next_attempt": 1794406084.5473938
+    },
+    "scope": "Cross-check of previously recorded values only. No archive bytes, extracted files or live original state were inspected."
+  },
+  "restore": {
+    "archive_and_manifest_sha256_verified_against_actual_files": false,
+    "offline_extraction_performed": false,
+    "extracted_file_paths_modes_and_hashes_verified": false,
+    "extracted_provider_reference_verified": false
+  },
+  "separate_disk": {
+    "external_USB_APFS_volume_mounted": true,
+    "different_physical_store_from_internal_data_volume": true,
+    "external_volume_ownership_enabled": false,
+    "copy_created_or_verified": false,
+    "volume_settings_changed": false,
+    "reason": "The source archive was unavailable. A future replica must use storage that enforces owner access, such as an encrypted image with ownership enforcement on the separate disk."
+  },
+  "preservation": {
+    "frozen_original_or_source_container_accessed": false,
+    "existing_deadlines_changed": false,
+    "official_download_or_429_trial_started": false,
+    "original_successes": 6,
+    "original_unfinished": 2,
+    "cached_follow_up_record_unchanged": true,
+    "distinct_daily_versions_ready": 1,
+    "baseline_daily_version": 28201,
+    "update_daily_version": null,
+    "two_version_preparation_complete": false
+  },
+  "resume_condition": "Locate an existing TAR and its matching manifest. Verify both bytes against the recorded digests, then inspect and extract into a new owner-only workspace and verify contents, layout, access permissions and provider references before preparing an independent disk replica.",
+  "commit_created_during_recording": false,
+  "push_performed_during_recording": false
+}
