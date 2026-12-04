@@ -1,0 +1,234 @@
+{
+  "date": "2026-12-04",
+  "date_timezone": "Asia/Tokyo",
+  "kind": "Official signed ClamAV baseline acquisition for separate 429 readmission",
+  "status": "Baseline acquired and verified. Preparation of two distinct daily versions remains incomplete.",
+  "source_commit": "5222a229b521c42a4855ef29ab9cd9d5e6d85e1a",
+  "design": "../clamav-preserved-stage-recovery-design.md",
+  "official_sources": [
+    "https://docs.clamav.net/manual/Usage/SignatureManagement.html",
+    "https://docs.clamav.net/faq/faq-freshclam.html",
+    "https://docs.clamav.net/faq/faq-cvd.html"
+  ],
+  "scope": {
+    "environment": "This Mac, macOS arm64, installed ClamAV 1.5.4, non-administrator account",
+    "store": "New owner-only local directory outside the checkout, with separate download and preserved baseline subdirectories",
+    "existing_frozen_stores_accessed": false,
+    "existing_wait_deadlines_changed": false,
+    "os_managed_database_or_config_written": false,
+    "host_CA_clock_or_freshness_threshold_modified": false,
+    "new_429_test_or_48_hour_wait_started": false
+  },
+  "acquisition": {
+    "official_mirror": "https://database.clamav.net",
+    "freshclam_invocations": 1,
+    "returncode": 0,
+    "timed_out": false,
+    "elapsed_seconds": 26.547,
+    "started_at_utc": "2026-12-04T11:29:48.338481+00:00",
+    "finished_at_utc": "2026-12-04T11:30:14.888087+00:00",
+    "freshclam_config": {
+      "ScriptedUpdates": "no",
+      "TestDatabases": "yes",
+      "MaxAttempts": 1,
+      "ConnectTimeout": 15,
+      "ReceiveTimeout": 60
+    },
+    "http_statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "tls_verified_hostnames_and_trust_chains": 6,
+    "freshclam_database_load_tests_passed": 3,
+    "retry_after_headers": [],
+    "provider_cooldown_observed": false,
+    "freshclam_dat": {
+      "retained_in_original_download_directory": true,
+      "bytes": 90,
+      "sha256": "26cb045da7c4dff7f424155eb3020f93221c37233f047dc75e9111f245f6ad4a",
+      "mode": "0600",
+      "owner_matches": true,
+      "nlink": 1
+    },
+    "minimum_local_wait_seconds_after_acquisition": 86400,
+    "local_not_before_utc": "2026-12-05T11:30:14.888087+00:00",
+    "next_attempt_jst_rounded_up": "2026-12-05T20:30:15+09:00",
+    "next_attempt_basis": "Retained local interval. Reuse the same download directory and provider state, and honor any longer provider wait. The time does not guarantee a new daily version.",
+    "future_fetch_scheduled": false
+  },
+  "verification": {
+    "embedded_signatures_verified": 3,
+    "detached_signatures_verified": 3,
+    "verified_cvd_files": [
+      {
+        "file": "daily.cvd",
+        "version": 28201,
+        "signature_count": 355834,
+        "functionality_level": 90,
+        "signed_build_time_utc": "2026-12-04T06:28:40+00:00",
+        "signed_build_time_jst": "2026-12-04T15:28:40+09:00",
+        "bytes": 23445186,
+        "sha256": "83d0e569082d5e5b05b3f1fe57392d4b8140db7dc7312c14dc0d9a011274e159",
+        "mode": "0600",
+        "owner_matches": true,
+        "nlink": 1,
+        "embedded_sigtool_exit": 0,
+        "embedded_verification_OK": true,
+        "detached": {
+          "file": "daily-28201.cvd.sign",
+          "bytes": 9078,
+          "sha256": "b603dbe487858de2a1eb086aee8f8abb39431c7a38af4e8d9f950fb440c59431",
+          "mode": "0600",
+          "owner_matches": true,
+          "nlink": 1,
+          "sigtool_verify_exit": 0,
+          "signer": "ClamAV_datafiles_release"
+        }
+      },
+      {
+        "file": "main.cvd",
+        "version": 63,
+        "signature_count": 3287027,
+        "functionality_level": 90,
+        "signed_build_time_utc": "2025-12-16T23:18:22+00:00",
+        "signed_build_time_jst": "2025-12-17T08:18:22+09:00",
+        "bytes": 89072577,
+        "sha256": "0b2182d229f46981ec8f535382222f7c9dfdd656b250ad47988b910a8d302365",
+        "mode": "0600",
+        "owner_matches": true,
+        "nlink": 1,
+        "embedded_sigtool_exit": 0,
+        "embedded_verification_OK": true,
+        "detached": {
+          "file": "main-63.cvd.sign",
+          "bytes": 9078,
+          "sha256": "c030a2235e0ac8b53f95bc6f79563c2b3ddfdcf4fd1d722634578a79530898e2",
+          "mode": "0600",
+          "owner_matches": true,
+          "nlink": 1,
+          "sigtool_verify_exit": 0,
+          "signer": "ClamAV_datafiles_release"
+        }
+      },
+      {
+        "file": "bytecode.cvd",
+        "version": 339,
+        "signature_count": 80,
+        "functionality_level": 90,
+        "signed_build_time_utc": "2025-09-11T12:29:19+00:00",
+        "signed_build_time_jst": "2025-09-11T21:29:19+09:00",
+        "bytes": 281702,
+        "sha256": "6d4aa01f219e988060fc419f495d07f27e0cdf1a2cccc065971da922c76f7ffb",
+        "mode": "0600",
+        "owner_matches": true,
+        "nlink": 1,
+        "embedded_sigtool_exit": 0,
+        "embedded_verification_OK": true,
+        "detached": {
+          "file": "bytecode-339.cvd.sign",
+          "bytes": 9078,
+          "sha256": "94eb76eff8cf3ab90ec3a67992727e84f9be257f294d72504228e89fa566592f",
+          "mode": "0600",
+          "owner_matches": true,
+          "nlink": 1,
+          "sigtool_verify_exit": 0,
+          "signer": "ClamAV_datafiles_release"
+        }
+      }
+    ],
+    "clean_synthetic_load_scan": {
+      "exit_code": 0,
+      "files_scanned": 1,
+      "infected_files": 0,
+      "engine_warnings_or_errors": false
+    },
+    "scanner_cli": {
+      "exit_code": 0,
+      "status": "completed",
+      "engine": "1.5.4",
+      "version": 28201,
+      "built_at": "2026-12-04T06:28:40+00:00",
+      "checked_at": "2026-12-04T11:32:57.287729+00:00",
+      "max_age_days": 7,
+      "freshness": "fresh",
+      "update_performed": false
+    },
+    "cli_invocation_note": "An initial local check with an unsupported output flag exited 2 before invoking ClamAV. The check succeeded with its default JSON output. No additional official acquisition occurred.",
+    "owner_only_directory_modes": "0700",
+    "owner_only_database_and_signature_modes": "0600",
+    "no_extended_acls_observed": true,
+    "baseline_copy_has_independent_inodes": true,
+    "baseline_and_download_hashes_match_after_verification": true
+  },
+  "freshness": {
+    "applies_to": "Authenticated daily CVD build time and the scanner default of seven days.",
+    "checked_at_jst": "2026-12-04T20:32:57.287729+09:00",
+    "signed_daily_build_jst": "2026-12-04T15:28:40+09:00",
+    "age_seconds_at_check": 18257.287729,
+    "deadline_inclusive_utc": "2026-12-11T06:28:40+00:00",
+    "deadline_inclusive_jst": "2026-12-11T15:28:40+09:00",
+    "latest_mathematical_start_for_exact_48_hours_only_jst": "2026-12-09T15:28:40+09:00",
+    "hypothetical_end_if_wait_started_at_next_slot_jst": "2026-12-07T20:30:15+09:00",
+    "baseline_fresh_at_that_hypothetical_end": true,
+    "freshness_margin_seconds_at_that_hypothetical_end": 327505.0,
+    "note": "Recalculate both versions at the planned retry and allow time for update and rescan. The second version and an actual 48 hour wait are unverified."
+  },
+  "two_version_preparation": {
+    "distinct_daily_versions_ready": 1,
+    "baseline_daily_version": 28201,
+    "update_daily_version": null,
+    "both_versions_ready": false
+  },
+  "repository_checks": {
+    "signature_regressions": {
+      "command": "python -m unittest discover -s tests -p test_signatures.py -q",
+      "passed": 15,
+      "skipped": 0,
+      "includes_real_MCP_SDK": true
+    },
+    "compliance_and_record_checks": {
+      "command": "python -m unittest discover -s tests -p test_compliance.py -q",
+      "passed": 21,
+      "skipped": 0
+    },
+    "full_test_suite_rerun": false
+  },
+  "historical_preservation": {
+    "original_successful": 6,
+    "original_unfinished": 2,
+    "historical_record_sha256_matches_HEAD": {
+      "freshclam-429-recovery-linux-2026-11-10.json": "94f52f5a69c4358da1cabac702a1934042f353358ab744d01e5d89864c35d230",
+      "freshclam-429-post-fix-linux-2026-11-08.json": "7ecec20e10fd879b7c949944d7f256ae43f4e1e9883fbad140fd97e1b3f2100d",
+      "clamav-cld-stage-investigation-2026-11-10.json": "ab6c9bec81d52d3c8fd33f74a3fcceae7bf22888c7a630cbcb59a6bd9d014376",
+      "clamav-readmission-cvd-inputs-2026-11-12.json": "f17b281ba05687aeec5094062457594a25c73453e742bc8de6e1c1e481765e98",
+      "freshclam-http-seconds-cached-recovery-linux-2026-11-12.json": "9233c70c7d030d84f343c722d946ff5a2015061a1eb3aece2f925b0b1ad98235"
+    },
+    "git_index_unchanged": true,
+    "cached_follow_up_result_unchanged": true
+  },
+  "private_evidence_sha256": {
+    "acquisition-result.json": "150c23f6d7b9dbf9c4f6ca59eeb30b351842c80d5a0fbb9cb1b664a9ec49dbaa",
+    "acquisition-guard.json": "963cbbda45c619cda6163b9a810d5bd840519baf7d364706e0f0c59441737c6e",
+    "acquisition-guard-before-validation.json": "1697c2a1cfec47a853240e2fc702799b16df38e9d0b65b3484efd6117283fe53",
+    "freshclam-network.log": "9a96e543f1f04d11ab1bfe33516f5a630bb04e8192023f3046cb89a279b35588",
+    "download/freshclam.dat": "26cb045da7c4dff7f424155eb3020f93221c37233f047dc75e9111f245f6ad4a",
+    "scanner-cli.stdout": "8b1cc1bc51a50e4d44a6eeaf30ee716d1b2a7b1a7abb0b00bf0a721007fa6ba6",
+    "synthetic-scan.stdout": "16b3a418f015e37d735caaa7e9894e4bb54d663c0063c7b983f74e52bcc45824",
+    "storage-acls.stdout": "853d954bf7f533301a6e46c2203666383112c400da095710fad98737cd8aec5a",
+    "daily-embedded.stdout": "9a4eb542b2912aa75592d4087b0743795da5bbe7014fcdfca2d9bac283cc5bb1",
+    "daily-detached.stdout": "c0eb5d44c68cbcc05972c57cf901230fe1f99840877ce4836f043b04a9cf508d",
+    "daily-detached.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "main-embedded.stdout": "ebf310bdcd126b4298d1efdb8b886ef30b44c553c25a3a0ca37831e9ff7cbd3e",
+    "main-detached.stdout": "bae06e06db2251ced89544a986c5eef6372b654cc0f859e650269d71741f6ea4",
+    "main-detached.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytecode-embedded.stdout": "3bb89f7af11f633a6a93e61dccfd80f5a445aa2e5c6a5de65ec533c85837a93e",
+    "bytecode-detached.stdout": "67369dc7c488dd505540e4c381e95c8bdf79e1d9362333e4f7035cdd3f0e91c8",
+    "bytecode-detached.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "commit_created_during_recording": false,
+  "push_performed_during_recording": false
+}
