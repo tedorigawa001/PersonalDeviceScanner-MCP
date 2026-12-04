@@ -1,0 +1,313 @@
+{
+  "date": "2026-12-04",
+  "date_timezone": "Asia/Tokyo",
+  "kind": "counterbalanced macOS grouping benchmark using signed daily 28201",
+  "status": "Measured both orderings with two completed grouped runs and two time-bounded single-file runs.",
+  "source_commit": "50eaeeada74f48c55543f1e78feb48cd3a74ea86",
+  "related_records": [
+    "clamav-grouping-benchmark-macos-2026-11-01.json",
+    "clamav-readmission-cvd-baseline-macos-2026-12-04.json"
+  ],
+  "environment": {
+    "OS": "macOS 27.2.1",
+    "architecture": "arm64",
+    "Python": "3.15.2",
+    "ClamAV": "1.5.4",
+    "definition_check_before_timed_runs": {
+      "version": 28201,
+      "built_at": "2026-12-04T06:28:40+00:00",
+      "freshness": "fresh",
+      "checked_at": "2026-12-04T12:10:39.405682+00:00",
+      "max_age_days": 7
+    },
+    "definition_and_signature_files": {
+      "daily.cvd": {
+        "sha256": "83d0e569082d5e5b05b3f1fe57392d4b8140db7dc7312c14dc0d9a011274e159",
+        "bytes": 23445186
+      },
+      "daily-28201.cvd.sign": {
+        "sha256": "b603dbe487858de2a1eb086aee8f8abb39431c7a38af4e8d9f950fb440c59431",
+        "bytes": 9078
+      },
+      "main.cvd": {
+        "sha256": "0b2182d229f46981ec8f535382222f7c9dfdd656b250ad47988b910a8d302365",
+        "bytes": 89072577
+      },
+      "main-63.cvd.sign": {
+        "sha256": "c030a2235e0ac8b53f95bc6f79563c2b3ddfdcf4fd1d722634578a79530898e2",
+        "bytes": 9078
+      },
+      "bytecode.cvd": {
+        "sha256": "6d4aa01f219e988060fc419f495d07f27e0cdf1a2cccc065971da922c76f7ffb",
+        "bytes": 281702
+      },
+      "bytecode-339.cvd.sign": {
+        "sha256": "94eb76eff8cf3ab90ec3a67992727e84f9be257f294d72504228e89fa566592f",
+        "bytes": 9078
+      }
+    },
+    "explicit_database_used_by_every_engine_call": true,
+    "official_definition_or_engine_update_attempts": 0,
+    "runtime_code_changed": false
+  },
+  "fixture": {
+    "synthetic_clean_text_files": 1024,
+    "bytes_total": 4194304,
+    "same_files_and_paths_for_all_runs": true,
+    "files_unchanged_before_and_after": true,
+    "private_fixture_manifest_sha256": "f57ed78ff8b61dfb53a3ee33e2df9916691796d7a537cf8a75da09d989efe677",
+    "personal_files_scanned": false
+  },
+  "method": {
+    "pairs": [
+      [
+        "single-1",
+        "grouped-1"
+      ],
+      [
+        "grouped-2",
+        "single-2"
+      ]
+    ],
+    "run_order": [
+      "single-1",
+      "grouped-1",
+      "grouped-2",
+      "single-2"
+    ],
+    "path": "The production batch scan entry point via Scanner.invoke, with a fresh worker and private history/checkpoint directory per run.",
+    "comparison": "Same engine, databases, file contents, settings and serial execution. Only the grouping switch varies between modes; every single-file run has the same external cancellation limit.",
+    "worker_timeout_seconds": 600,
+    "single_file_wall_cancel_limit_seconds": 120,
+    "timing": "Elapsed monotonic time from the scan call through completion and checkpoint saving. Cancellation and return latency are recorded separately. One engine process per invocation is observed.",
+    "engine_start_count": "Successful process launches; separately reports real scans and version queries. A cancelled child still counts as a launch.",
+    "memory": "At each sample, one macOS ps query provides process identifiers, parent relationships and RSS in KiB. Sum only the benchmark worker and its descendants at that sample, and report the largest observed sum in bytes. The measurement process is outside the counted tree. Scan calls and short version queries are included in the process tree when sampled.",
+    "target_sampling_interval_seconds": 0.1,
+    "memory_limitations": "Actual intervals are recorded per run. Sampling can miss short peaks, and summed RSS can count shared pages more than once. Separate kernel high-water RSS counters are recorded for context; their maxima are never added together.",
+    "timing_limitations": "This is one machine, one synthetic corpus and two repetitions per mode. OS caches were not flushed, and concurrent activity and temperature were not controlled. The benchmark is not a full-run measurement of the single-file mode."
+  },
+  "observed": {
+    "single-1": {
+      "started_at_utc": "2026-12-04T12:10:39.842481+00:00",
+      "finished_at_utc": "2026-12-04T12:12:39.977833+00:00",
+      "wall_seconds": 120.1328855829779,
+      "cancel_limit_seconds": 120,
+      "actual_cancel_seconds": 120.00504229101352,
+      "cancel_to_return_seconds": 0.12784329196438193,
+      "self_rusage_peak_RSS_bytes": 40484864,
+      "children_rusage_peak_RSS_bytes": 1657634816,
+      "checkpoint_finished": 9,
+      "checkpoint_revision": 11,
+      "checkpoint_sha256": "e36178a10b955b8fc084b14fbd87c7e0659b273605880598d33de8b8fa2de72d",
+      "status": "partial",
+      "counts": {
+        "scanned": 9,
+        "infected": 0,
+        "errors": 0
+      },
+      "batch": {
+        "finished": 9,
+        "pending": 1015,
+        "reused": 0
+      },
+      "engine_scan_starts": 10,
+      "engine_scan_exit_zero": 9,
+      "engine_scan_nonzero": 1,
+      "version_query_starts": 12,
+      "peak_simultaneous_RSS_bytes": 1679917056,
+      "worker_RSS_at_combined_peak_bytes": 24969216,
+      "descendants_RSS_at_combined_peak_bytes": 1654947840,
+      "sample_count": 1117,
+      "median_sample_gap_seconds": 0.1041375,
+      "max_sample_gap_seconds": 0.41421,
+      "samples_with_any_descendant": 1113,
+      "scan_processes_observed_in_samples": 10,
+      "combined_peak_RSS_GiB": 1.5645
+    },
+    "grouped-1": {
+      "started_at_utc": "2026-12-04T12:12:40.082727+00:00",
+      "finished_at_utc": "2026-12-04T12:16:47.301925+00:00",
+      "wall_seconds": 247.21084112505196,
+      "cancel_limit_seconds": null,
+      "actual_cancel_seconds": null,
+      "cancel_to_return_seconds": null,
+      "self_rusage_peak_RSS_bytes": 40583168,
+      "children_rusage_peak_RSS_bytes": 1373028352,
+      "checkpoint_finished": 1024,
+      "checkpoint_revision": 34,
+      "checkpoint_sha256": "0757dbd2956ae59665d6a3e2a7ea3974dc8b1361aaa3fbdc3d512f29c574b9ab",
+      "status": "completed",
+      "counts": {
+        "scanned": 1024,
+        "infected": 0,
+        "errors": 0
+      },
+      "batch": {
+        "finished": 1024,
+        "pending": 0,
+        "reused": 0,
+        "grouping": {
+          "schema": 1,
+          "mode": "enabled",
+          "engine_starts": 16,
+          "committed_jobs": 16,
+          "fallback_targets": 0,
+          "active_targets": 0
+        }
+      },
+      "engine_scan_starts": 16,
+      "engine_scan_exit_zero": 16,
+      "engine_scan_nonzero": 0,
+      "version_query_starts": 34,
+      "peak_simultaneous_RSS_bytes": 1410875392,
+      "worker_RSS_at_combined_peak_bytes": 40337408,
+      "descendants_RSS_at_combined_peak_bytes": 1370537984,
+      "sample_count": 2334,
+      "median_sample_gap_seconds": 0.10336,
+      "max_sample_gap_seconds": 0.369154,
+      "samples_with_any_descendant": 2222,
+      "scan_processes_observed_in_samples": 16,
+      "combined_peak_RSS_GiB": 1.314
+    },
+    "grouped-2": {
+      "started_at_utc": "2026-12-04T12:16:47.595119+00:00",
+      "finished_at_utc": "2026-12-04T12:18:57.035615+00:00",
+      "wall_seconds": 129.4361955409986,
+      "cancel_limit_seconds": null,
+      "actual_cancel_seconds": null,
+      "cancel_to_return_seconds": null,
+      "self_rusage_peak_RSS_bytes": 40534016,
+      "children_rusage_peak_RSS_bytes": 1624522752,
+      "checkpoint_finished": 1024,
+      "checkpoint_revision": 34,
+      "checkpoint_sha256": "c0ebc9e11f427590fb7621fde208ef1769123949860ff641255d406d558b3522",
+      "status": "completed",
+      "counts": {
+        "scanned": 1024,
+        "infected": 0,
+        "errors": 0
+      },
+      "batch": {
+        "finished": 1024,
+        "pending": 0,
+        "reused": 0,
+        "grouping": {
+          "schema": 1,
+          "mode": "enabled",
+          "engine_starts": 16,
+          "committed_jobs": 16,
+          "fallback_targets": 0,
+          "active_targets": 0
+        }
+      },
+      "engine_scan_starts": 16,
+      "engine_scan_exit_zero": 16,
+      "engine_scan_nonzero": 0,
+      "version_query_starts": 34,
+      "peak_simultaneous_RSS_bytes": 1638072320,
+      "worker_RSS_at_combined_peak_bytes": 19759104,
+      "descendants_RSS_at_combined_peak_bytes": 1618313216,
+      "sample_count": 1245,
+      "median_sample_gap_seconds": 0.1044585,
+      "max_sample_gap_seconds": 0.149237,
+      "samples_with_any_descendant": 1176,
+      "scan_processes_observed_in_samples": 16,
+      "combined_peak_RSS_GiB": 1.5256
+    },
+    "single-2": {
+      "started_at_utc": "2026-12-04T12:18:57.251574+00:00",
+      "finished_at_utc": "2026-12-04T12:20:57.364389+00:00",
+      "wall_seconds": 120.10926175001077,
+      "cancel_limit_seconds": 120,
+      "actual_cancel_seconds": 120.00085037498502,
+      "cancel_to_return_seconds": 0.10841137502575293,
+      "self_rusage_peak_RSS_bytes": 40419328,
+      "children_rusage_peak_RSS_bytes": 1416806400,
+      "checkpoint_finished": 17,
+      "checkpoint_revision": 19,
+      "checkpoint_sha256": "172e7d31979689f2cab06fb89963224cfb1abf4bd1403b04a656d6e6897e3a54",
+      "status": "partial",
+      "counts": {
+        "scanned": 17,
+        "infected": 0,
+        "errors": 0
+      },
+      "batch": {
+        "finished": 17,
+        "pending": 1007,
+        "reused": 0
+      },
+      "engine_scan_starts": 18,
+      "engine_scan_exit_zero": 17,
+      "engine_scan_nonzero": 1,
+      "version_query_starts": 20,
+      "peak_simultaneous_RSS_bytes": 1436811264,
+      "worker_RSS_at_combined_peak_bytes": 25100288,
+      "descendants_RSS_at_combined_peak_bytes": 1411710976,
+      "sample_count": 1155,
+      "median_sample_gap_seconds": 0.1046665,
+      "max_sample_gap_seconds": 0.137155,
+      "samples_with_any_descendant": 1151,
+      "scan_processes_observed_in_samples": 18,
+      "combined_peak_RSS_GiB": 1.3381
+    }
+  },
+  "single_file_full_corpus_estimate": {
+    "formula": "Wall seconds of the bounded run divided by finished target count, multiplied by 1,024, then converted to minutes.",
+    "assumption": "The observed processing rate remains constant across all fixture files. Initial setup and cancellation overhead are included in the observed time.",
+    "runs": {
+      "single-1": {
+        "minutes_for_1024_at_observed_rate": 227.81,
+        "observed_finished": 9,
+        "observed_wall_seconds": 120.133
+      },
+      "single-2": {
+        "minutes_for_1024_at_observed_rate": 120.58,
+        "observed_finished": 17,
+        "observed_wall_seconds": 120.109
+      }
+    },
+    "observed_full_corpus_in_single_file_mode": false
+  },
+  "aggregation_check": "All four runs and their raw samples finished before the final whole-worktree assertion detected concurrent edits in the separate Windows/npm work. The scanner package matched the recorded commit. The four saved runs were verified against the raw timing, process and RSS records and then aggregated without repeating any run.",
+  "preservation": {
+    "baseline_and_all_fixture_hashes_rechecked": true,
+    "host_acquisition_guard_and_provider_unchanged": true,
+    "frozen_original_or_existing_checkpoints_accessed": false,
+    "usual_OS_database_written": false,
+    "new_429_trial_started": false,
+    "update_daily_version": null,
+    "historical_successes": 6,
+    "historical_unfinished": 2
+  },
+  "private_evidence_sha256": {
+    "benchmark.py": "d898de7ff5c8d23377ef89b17fc8297b5f198d51b5a20d3898342e05f6aaa87f",
+    "verify-runs.py": "eaabdda1349626bf287b4aa5a5df5eb8d4dc4a91c5f1320e0b79210e90958762",
+    "test-plan.json": "aafa5d5dd20000ba227eb15c6b1831c658161d69c73ed68854b7be770dd3a99b",
+    "results.json": "56b8d321e941da7a8a90ad8e097e0aabead01a5773c4ee3646702a48aa20682b",
+    "input-files.json": "f57ed78ff8b61dfb53a3ee33e2df9916691796d7a537cf8a75da09d989efe677",
+    "single-1/report.json": "9362d51887d56a0b04aa554425d45e657a19011ee4476aa15f2adcacab95ae13",
+    "single-1/time.json": "269c8b8f1ba989c2f632a474134d029e839ed0a578e245e2bef75fc98e1b103c",
+    "single-1/engine-events.json": "24a719824521dbdba5412f4d6aeb64533b3db758d231365160eaed3f02639144",
+    "single-1/rss-samples.jsonl": "4e22174ded73d8c5d29f8896456f62507f5b32c1de55ce68f347e1707bc51ab0",
+    "single-1/summary.json": "181bcdc8b1251a54d3968ca6269e4210dcc15bd6c344e0507aae7b29f46e8d7b",
+    "grouped-1/report.json": "e226bd9c120d9d8530e05540e3a62204114193ee27d4192d8e8e8e2fba37cb14",
+    "grouped-1/time.json": "8de0590473a215ba73b73a9be735b7082e76f06066cd11c893e32bef8f25c740",
+    "grouped-1/engine-events.json": "051cde6d614d5276780145eb77a93daa53628fe44d8d26b91047b7df60ac755f",
+    "grouped-1/rss-samples.jsonl": "24e62cbd76e9d78a879c8badbc84e72da475d9194cb65f4c48e2d16a571fdf90",
+    "grouped-1/summary.json": "19c2ab5ef9bfb52267735d0e35ff353c73c5fb8ec02943413913fe31c49e76c6",
+    "grouped-2/report.json": "3454986966a3ac2dec6ce9f209f9529bc29db0fe32f1b449b639cfb5d66a054f",
+    "grouped-2/time.json": "712c5a0ef63c87d7eb3de16474da0aff7c9a5e360aa792599cc3573d90eb9792",
+    "grouped-2/engine-events.json": "364d430f0ca6bfed32ac631dde6a5509147c1f0e38b5c212371042f4776012d9",
+    "grouped-2/rss-samples.jsonl": "36f46873fc433b9752b7646a6264f29bba7baa2ca400621e579895af37bbb527",
+    "grouped-2/summary.json": "3a1159221759567cb74380587354136964c604357fce4d694f35d1a972d5b3de",
+    "single-2/report.json": "a276d53a91152f2dfad4f61da95fd406b14ab36cbb6fbea204b1dd44bdf58ad7",
+    "single-2/time.json": "597efd2dc5e8cf74e0098a65ecd7cf595664852386973a2600e5a0be7d868130",
+    "single-2/engine-events.json": "c0239f484868dcb6583c55b2be92f55df54aa59d2a80602c016c6491fe178acb",
+    "single-2/rss-samples.jsonl": "a54d5ecc4fea7454eb959161d6041a341f67701c285b341c5bd75abba38ef9a1",
+    "single-2/summary.json": "7b179620f82dcace3281913e0a20ef6d1b74b7f470584499bc128be59744c948"
+  },
+  "finished_at_utc": "2026-12-04T12:20:57.364389+00:00",
+  "commit_created_during_recording": false,
+  "push_performed_during_recording": false
+}
