@@ -472,6 +472,16 @@ test('a Windows refusal gives the reason from the verifier, PowerShell, its exit
   assert.equal(calls.length, cases.length);
 });
 
+test('the Windows verifier compares byte-based ACL enums only as integers', () => {
+  // Windows PowerShell 5 throws "Specified cast is not valid" for operators on byte-based enums (PowerShell issue 2310).
+  const script = fs.readFileSync(path.join(ROOT, 'npm', 'windows-cache.ps1'), 'utf8');
+  const value = String.raw`(?<!\[int\])(?:\$\w+\.(?:AceFlags|AceType)|\[Security\.AccessControl\.(?:AceFlags|AceType)\]::\w+)`;
+  const operator = String.raw`-(?:band|bor|bxor|bnot|eq|ne|lt|le|gt|ge|in|notin|contains)\b`;
+  assert.doesNotMatch(script, new RegExp(String.raw`${value}\s+${operator}`, 'i'));
+  assert.doesNotMatch(script, new RegExp(String.raw`${operator}\s+${value}`, 'i'));
+  assert.match(script, /\(\[int\]\$ace\.AceFlags -band \$inheritOnlyFlag\) -ne 0/);
+});
+
 test('Windows rejects a drive alias that would hide parent folders from the ACL check', (context) => {
   const root = path.join(os.tmpdir(), 'pc-scanner-cache-test');
   const calls = mockWindowsCacheCheck(context, []);

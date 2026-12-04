@@ -27,6 +27,11 @@ try {
     $writeMask = 0x500D0156
     # Adding a new sibling to an ancestor does not give the caller rights over the verified child.
     $ancestorMask = $writeMask -band (-bnot 6)
+    # Windows PowerShell 5 throws "Specified cast is not valid" for operators on byte-based enums such as AceFlags and
+    # AceType (PowerShell issue 2310), so their values are compared as integers.
+    $inheritOnlyFlag = [int][Security.AccessControl.AceFlags]::InheritOnly
+    $accessAllowed = [int][Security.AccessControl.AceType]::AccessAllowed
+    $accessDenied = [int][Security.AccessControl.AceType]::AccessDenied
 
     function Test-CacheEntry($entry, $attributes, [bool]$ancestor, [bool]$creatingChild = $false) {
         $role = 'cache entry'
@@ -55,10 +60,11 @@ try {
         }
         if ($null -eq $raw.DiscretionaryAcl) { throw "No access list (everyone has access) on $role $entry" }
         foreach ($ace in $raw.DiscretionaryAcl) {
-            $inheritOnly = $ace.AceFlags -band [Security.AccessControl.AceFlags]::InheritOnly
+            $aceType = [int]$ace.AceType
+            $inheritOnly = ([int]$ace.AceFlags -band $inheritOnlyFlag) -ne 0
             if ($inheritOnly -and $ancestor -and -not $creatingChild) { continue }
-            if ($ace.AceType -eq [Security.AccessControl.AceType]::AccessDenied) { continue }
-            if ($ace.AceType -ne [Security.AccessControl.AceType]::AccessAllowed) {
+            if ($aceType -eq $accessDenied) { continue }
+            if ($aceType -ne $accessAllowed) {
                 throw "Unsupported access entry type $($ace.AceType) on $role $entry"
             }
             if ($inheritOnly -and $ace.SecurityIdentifier.Value -eq 'S-1-3-0') { continue } # Creator Owner
@@ -101,7 +107,9 @@ try {
     [Console]::Out.WriteLine('private')
     exit 0
 } catch {
-    # One line for the launcher's refusal message: the entry and the account, attribute or error that failed.
-    [Console]::Error.WriteLine('refused: ' + ($_.Exception.Message -replace '\s+', ' ').Trim())
+    # One line for the launcher's refusal message: the entry and the account, attribute or error that failed, and where.
+    $where = ''
+    if ($_.InvocationInfo.ScriptLineNumber -gt 0) { $where = " (verifier line $($_.InvocationInfo.ScriptLineNumber))" }
+    [Console]::Error.WriteLine('refused: ' + ($_.Exception.Message -replace '\s+', ' ').Trim() + $where)
     exit 1
 }
