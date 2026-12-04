@@ -1,0 +1,262 @@
+{
+  "date": "2026-12-04",
+  "date_timezone": "Asia/Tokyo",
+  "kind": "offline single-version ClamAV delivery and checkpoint reuse rehearsal for 429 readmission",
+  "status": "Passed for normal offline delivery, initial scan and same-definition reuse. The separate 429 trial remains pending.",
+  "source_commit": "846857d7dc786098fe231212caa470d31be74fc2",
+  "source_module_count": 29,
+  "design": "../clamav-preserved-stage-recovery-design.md",
+  "related_records": [
+    "clamav-readmission-cvd-baseline-macos-2026-12-04.json",
+    "clamav-cvd-offline-rehearsal-linux-2026-11-12.json",
+    "clamav-frozen-archive-restore-preflight-2026-12-04.json"
+  ],
+  "environment": {
+    "name": "pc-scanner-cvd-offline-20261204-9sc0cwoh",
+    "id": "8883bc4c8d9f7b9b72b78444e433852feb9820ac18d8094a36bbfb3c9c95f88d",
+    "image": "sha256:20fd8ed13f28e2b3e10a54c9b2fe018c8e8d5a2549a79fc3b55fc1ea82021ada",
+    "network_mode": "none",
+    "mounts": [],
+    "published_ports": {},
+    "user": "10001:10001",
+    "caps_dropped": [
+      "ALL"
+    ],
+    "security": [
+      "no-new-privileges:true"
+    ],
+    "cpus": 2.0,
+    "memory_bytes": 2684354560,
+    "pids_limit": 256,
+    "platform": "Ubuntu 24.04.5 aarch64",
+    "python": "3.15.2",
+    "freshclam_sigtool_and_clamscan": "1.5.4",
+    "image_pulled": false,
+    "loopback_only_HTTPS": true,
+    "container_stopped_and_retained": true,
+    "only_sleep_before_stop": true
+  },
+  "scope": {
+    "synthetic_files": 8,
+    "frozen_original_or_earlier_containers_accessed": false,
+    "existing_definition_stores_or_waits_modified": false,
+    "official_downloads": 0,
+    "personal_files_mounted_or_examined": false,
+    "host_certificate_configuration_modified": false,
+    "runtime_code_changed": false,
+    "separate_429_trial_or_48_hour_wait_started": false
+  },
+  "fixture": {
+    "daily": 28201,
+    "main": 63,
+    "bytecode": 339,
+    "files": {
+      "daily.cvd": {
+        "bytes": 23445186,
+        "sha256": "83d0e569082d5e5b05b3f1fe57392d4b8140db7dc7312c14dc0d9a011274e159"
+      },
+      "daily-28201.cvd.sign": {
+        "bytes": 9078,
+        "sha256": "b603dbe487858de2a1eb086aee8f8abb39431c7a38af4e8d9f950fb440c59431"
+      },
+      "main.cvd": {
+        "bytes": 89072577,
+        "sha256": "0b2182d229f46981ec8f535382222f7c9dfdd656b250ad47988b910a8d302365"
+      },
+      "main-63.cvd.sign": {
+        "bytes": 9078,
+        "sha256": "c030a2235e0ac8b53f95bc6f79563c2b3ddfdcf4fd1d722634578a79530898e2"
+      },
+      "bytecode.cvd": {
+        "bytes": 281702,
+        "sha256": "6d4aa01f219e988060fc419f495d07f27e0cdf1a2cccc065971da922c76f7ffb"
+      },
+      "bytecode-339.cvd.sign": {
+        "bytes": 9078,
+        "sha256": "94eb76eff8cf3ab90ec3a67992727e84f9be257f294d72504228e89fa566592f"
+      }
+    },
+    "hashes_checked_in_container_and_rechecked_on_host": true,
+    "distinct_daily_versions_ready": 1,
+    "update_daily_version": null,
+    "two_version_preparation_complete": false
+  },
+  "delivery": {
+    "verified_localhost_only": true,
+    "CA_sha256": "d865808f09bb0b649fe311608bbe39764ef9e5818da08663b6d8b175e3368628",
+    "server_closed_before_both_scans": true,
+    "adapter": "Changes only the new generated mirror setting to the loopback test URL. Runs real freshclam with DNS lookup disabled and the private certificate authority scoped to that process.",
+    "freshclam_HTTP_status_counts": {
+      "200": 6,
+      "206": 3,
+      "404": 3
+    },
+    "additional_HTTP_probe_count": 4,
+    "HTTP_429_responses": 0,
+    "range_bytes": 512,
+    "content_range_verified": true,
+    "unlisted_and_CLD_request_status": 404,
+    "full_archive_and_signature_transfer": true,
+    "real_sigtool_embedded_checks_passed": 3,
+    "real_sigtool_detached_checks_passed": 3,
+    "published_CVD_hashes_match_input": true,
+    "official_endpoint_contact_count": 0
+  },
+  "normal_update": {
+    "freshclam_calls": 1,
+    "status": "completed",
+    "update_status": "updated",
+    "published": true,
+    "signature_check": {
+      "engine": "1.5.4",
+      "version": 28201,
+      "built_at": "2026-12-04T06:28:40+00:00",
+      "freshness": "fresh",
+      "detached_signatures": {
+        "main.cvd": "verified",
+        "daily.cvd": "verified",
+        "bytecode.cvd": "verified"
+      }
+    },
+    "native_load_validation_calls": 1,
+    "normal_local_attempt": {
+      "next_attempt": 1796471656.4870608,
+      "pending": false
+    },
+    "provider_sync": {
+      "provider_hash": "03858df4844e09968c7d5d735cddc3f1de5274f92544d69190e4762f37c1df82",
+      "stage": "stage-a448054fd5f0a60500e694745f4b1764",
+      "status": "synced"
+    },
+    "generation_content": "b1fcd4cf054b9916fabe58e2acbd97076756386e1b7111ba4441ed6c13295f76",
+    "normal_local_attempt_jst": "2026-12-05T20:54:16.487061+09:00",
+    "wait_note": "Ordinary 24 hour interval in this newly created local rehearsal store. The official acquisition guard and earlier waits were retained.",
+    "provider_canonical_matches_sync_journal": true
+  },
+  "scans": {
+    "first": {
+      "status": "completed",
+      "counts": {
+        "scanned": 8,
+        "infected": 0,
+        "errors": 0
+      },
+      "batch": {
+        "finished": 8,
+        "pending": 0,
+        "reused": 0,
+        "grouping": {
+          "schema": 1,
+          "mode": "enabled",
+          "engine_starts": 1,
+          "committed_jobs": 1,
+          "fallback_targets": 0,
+          "active_targets": 0
+        }
+      },
+      "observed_scan_processes": 1,
+      "observed_version_processes": 5
+    },
+    "resume": {
+      "status": "completed",
+      "counts": {
+        "scanned": 8,
+        "infected": 0,
+        "errors": 0
+      },
+      "batch": {
+        "finished": 8,
+        "pending": 0,
+        "reused": 8,
+        "grouping": {
+          "schema": 1,
+          "mode": "enabled",
+          "engine_starts": 0,
+          "committed_jobs": 0,
+          "fallback_targets": 0,
+          "active_targets": 0
+        }
+      },
+      "observed_scan_processes": 0,
+      "observed_version_processes": 2
+    },
+    "checkpoint_parts": 8,
+    "first_revision": 4,
+    "last_revision": 14,
+    "checkpoint_identity_and_part_ids_match": true,
+    "resume_acquisition_calls": 0,
+    "HTTP_requests_during_both_scans": 0,
+    "cumulative_counts_doubled": false,
+    "same_generation_on_both_scans": true,
+    "observation": "The wrapper records calls and delegates to real clamscan. Version queries are counted separately from scanning processes."
+  },
+  "elapsed_seconds": {
+    "update": 10.587,
+    "initial-scan": 6.364,
+    "resume-scan": 0.442
+  },
+  "rehearsal_store": {
+    "private_modes_0700_0600": true,
+    "owner_uid_gid_10001": true,
+    "regular_files_single_link": true,
+    "normal_wait_current_provider_and_databases_unchanged": true,
+    "post_stop_metadata_sha256": {
+      "attempt.json": "1d4606668608951ac72deac041430e8d3ab9464a02e16d4083ee9499a7130df4",
+      "current.json": "4f4bcc20012a33f9db25f2a112599de584381d69ef83d82c057af67b3b0d5d12",
+      "provider.dat": "03858df4844e09968c7d5d735cddc3f1de5274f92544d69190e4762f37c1df82",
+      "provider-sync.json": "a3a68179ea2b82230efa741f74c78fe8981e47c0f7282fad07b942ab1946f2d9"
+    },
+    "metadata_unchanged_from_running_to_stopped": true
+  },
+  "harness_diagnostic": "An auxiliary checkpoint assertion read the revision at the wrong level after the initial scan. The continuation read the nested coverage record and reused the saved initial checkpoint. The native update, first scan and resume each ran once.",
+  "preservation": {
+    "past_successful": 6,
+    "past_unfinished": 2,
+    "historical_record_hashes_match_HEAD": {
+      "freshclam-429-recovery-linux-2026-11-10.json": "94f52f5a69c4358da1cabac702a1934042f353358ab744d01e5d89864c35d230",
+      "freshclam-429-post-fix-linux-2026-11-08.json": "7ecec20e10fd879b7c949944d7f256ae43f4e1e9883fbad140fd97e1b3f2100d",
+      "clamav-cld-stage-investigation-2026-11-10.json": "ab6c9bec81d52d3c8fd33f74a3fcceae7bf22888c7a630cbcb59a6bd9d014376",
+      "freshclam-http-seconds-cached-recovery-linux-2026-11-12.json": "9233c70c7d030d84f343c722d946ff5a2015061a1eb3aece2f925b0b1ad98235",
+      "clamav-readmission-cvd-baseline-macos-2026-12-04.json": "d7413645d06f143d2ef4bd1da03416ab1fe1a901b0edee26349330cc050c3a33",
+      "clamav-frozen-archive-restore-preflight-2026-12-04.json": "f8012e4edd28cc5087c51b053d82329178b572013a0c72ac5fce84817d2afba7"
+    },
+    "original_result_accounting_unchanged": true,
+    "host_baseline_hashes_and_acquisition_guard_preserved": true,
+    "official_next_acquisition_jst_rounded_up": "2026-12-05T20:30:15+09:00",
+    "official_baseline_valid_through_jst": "2026-12-11T15:28:40+09:00"
+  },
+  "verification": {
+    "related_regressions": {
+      "command": "python -m unittest discover -s tests -p 'test_signature*.py' -q",
+      "passed": 138,
+      "skipped": 0,
+      "includes_real_MCP_SDK": true
+    },
+    "record_and_compliance": {
+      "command": "python -m unittest discover -s tests -p test_compliance.py -q",
+      "passed": 21,
+      "skipped": 0
+    },
+    "full_Android_MCP_and_npm_rerun": false,
+    "native_MCP_acceptance_in_rehearsal": false
+  },
+  "private_evidence_sha256": {
+    "runner.py": "a2b3fe40947f3edf6eeb2d319eda291222aa664b750945e9a4f5d1803fbee931",
+    "continue.py": "02798cf27ca309585ce27110bb9d6d20096bd98a1ae8e8755bf94855961cbf15",
+    "inputs.tar": "f9894c60a03b324c6cbf53e4f8a96a964c63556fdbb4e0e19517628ae9964785",
+    "manifest.json": "252cfede31d1956ac79c508009a1d38e13832d18aee322a1172b41e9f2dbf878",
+    "isolation.json": "8eb1d40d55f3dd7351204ddff90066f57dfb0109949b4c54b56b66ef0d08fc15",
+    "container-preflight.txt": "a290fbceab6e8585f4027bf78ac54cb53000c0728e78054f3c4e4f8d47d13edd",
+    "output.tar": "84bdd8e914cf776dd75cfb0b8c18d83ca3fb1e6edf766865ad03be31221337d2",
+    "output/result.json": "de0dbc8b2538fcc6f3f611a3c77c44ac17566aa24c2a690a46d789e4691bcb62",
+    "output/mirror-events.jsonl": "a679b807fbcc4dba1d10d6ab514092ee12277aaf11ecebc89c17001fc00ddf74",
+    "output/clamscan-calls.jsonl": "fdb5bd295d04fdbdff6b7a7cf8f67c1b3ba2fd12e27f50d12c8bd22639cd4d49",
+    "output/freshclam-calls.jsonl": "60f301ade33cc4f6fbe40bd3b9384e0ab2d66b8979a5fbc23642d2516803d758",
+    "output/checkpoint-before-resume.json": "dfcadca774c75e57b9f91bcfa8fc3f19d14054add7523fc7319cb8282a7c822c",
+    "output/checkpoint-after-resume.json": "685ad41389f4e211549918a55ee59247ca18fdc59d16227bc9e4c7ebbfcdce59",
+    "post-stop-verification.json": "53b4808d73d4351acd003382f941ff9ca3b568b89526d9e56c09c7533c046b8b"
+  },
+  "remaining": "Acquire a distinct newer signed daily CVD after the saved official wait. Confirm both versions remain fresh at actual retry time before the separate 48 hour case and changed-definition invalidation checks.",
+  "commit_created_during_recording": false,
+  "push_performed_during_recording": false
+}
