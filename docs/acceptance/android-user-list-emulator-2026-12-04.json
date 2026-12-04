@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-04",
+  "date_timezone": "Asia/Tokyo",
+  "kind": "android_user_list_emulator_acceptance",
+  "commit_under_test": "2abb82b",
+  "android_fix_commit": "6a7f75a",
+  "status": "passed",
+  "environment": {
+    "host": "macOS 27.2.1 arm64",
+    "platform_tools": "37.0.3",
+    "emulator": "37.3.10 (build 16970787)",
+    "system_images": ["Android 10, API 29, default arm64, revision 8", "Android 16, API 36, default arm64, revision 2"],
+    "sdk_source": "Google Android SDK repository. All four archives matched the manifest byte sizes and SHA-1 values.",
+    "isolation": "Disposable SDK and guests in dedicated temporary directories, with virtual device data on an external APFS volume. Only synthetic owner and work profile data. Each guest used a private loopback ADB server."
+  },
+  "method": {
+    "real_adb": "Booted each emulator, created and started a managed profile under user 0 in the disposable guest, then captured the actual read-only output for the basic list, detailed list, app inventory and privileged settings.",
+    "transport_control": "The shipped USB predicate refused both actual emulator transports because ADB reported SOCKET.",
+    "mcp_replay": "Used the MCP SDK in process with the captured command responses. The replay made no live device connection. A separate replay replaced only the detailed list response with empty stdout and exit status 0. An isolated synthetic indicator file was used."
+  },
+  "results": [
+    {
+      "api": 29,
+      "list_format": "short UserInfo list accepted via the legacy format",
+      "parent_attribution": "Both users present. The work profile belongs to parent user 0.",
+      "mcp_captured_output": {"collect_android": "completed", "check_android_monitoring_apps": "completed", "packages_checked": 290},
+      "mcp_empty_detail": {"collect_android": "partial", "check_android_monitoring_apps": "partial", "packages_checked": 290,
+                           "users_preserved": 2, "user_list_unavailable": true}
+    },
+    {
+      "api": 36,
+      "list_format": "verbose list with count, types, flags and parent ID accepted",
+      "parent_attribution": "Both users present. The work profile belongs to parent user 0.",
+      "mcp_captured_output": {"collect_android": "completed", "check_android_monitoring_apps": "completed", "packages_checked": 349},
+      "mcp_empty_detail": {"collect_android": "partial", "check_android_monitoring_apps": "partial", "packages_checked": 349,
+                           "users_preserved": 2, "user_list_unavailable": true}
+    }
+  ],
+  "regression_tests": {"android_passed": 49, "mcp_passed": 8, "failed": 0},
+  "operational_notes": [
+    "Initial boot failed the emulator free-space check on the internal drive. The virtual devices started from dedicated scratch on the external drive.",
+    "The Android 10 stop exceeded the first cleanup wait. The captured responses were replayed again and the remaining private ADB server was stopped explicitly.",
+    "The Android 16 direct loopback connection timed out during setup. A fresh guest using its emulator transport on the same private ADB server setup succeeded."
+  ],
+  "cleanup": "Verified that all trial emulator and private ADB processes had exited. Removed both dedicated scratch directories and the raw captures after checking all eight MCP outcomes against this record.",
+  "not_run": ["Physical Android USB authorization", "Manufacturer-specific Android builds and an enrolled MDM work profile", "Windows tests for the npm cache ACL change"],
+  "commit_created_during_recording": false,
+  "push_performed_during_recording": false
+}
