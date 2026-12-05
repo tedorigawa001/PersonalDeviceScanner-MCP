@@ -1,0 +1,257 @@
+{
+  "date": "2026-12-05",
+  "date_timezone": "Asia/Tokyo",
+  "kind": "macOS native ClamAV acceptance for mixed-size grouping boundaries and resume",
+  "status": "Passed: both modes matched at the per-file and aggregate level. Both resumes reused all targets without an additional scan or duplicate finding.",
+  "source_commit": "90117d96d8ddf1974f033f5bc1642cb3642f15bc",
+  "design": "../malware-small-target-grouping-design.md",
+  "related_records": [
+    "clamav-readmission-cvd-baseline-macos-2026-12-04.json",
+    "clamav-grouping-repeat-benchmark-macos-2026-12-04.json"
+  ],
+  "environment": {
+    "os": "macOS 27.2.1",
+    "architecture": "arm64",
+    "python": "3.15.2",
+    "real_clamav": "1.5.4",
+    "daily": 28201,
+    "main": 63,
+    "bytecode": 339,
+    "freshness": "fresh",
+    "signed_daily_built_at_utc": "2026-12-04T06:28:40+00:00",
+    "definition_and_signature_sha256": {
+      "daily.cvd": "83d0e569082d5e5b05b3f1fe57392d4b8140db7dc7312c14dc0d9a011274e159",
+      "daily-28201.cvd.sign": "b603dbe487858de2a1eb086aee8f8abb39431c7a38af4e8d9f950fb440c59431",
+      "main.cvd": "0b2182d229f46981ec8f535382222f7c9dfdd656b250ad47988b910a8d302365",
+      "main-63.cvd.sign": "c030a2235e0ac8b53f95bc6f79563c2b3ddfdcf4fd1d722634578a79530898e2",
+      "bytecode.cvd": "6d4aa01f219e988060fc419f495d07f27e0cdf1a2cccc065971da922c76f7ffb",
+      "bytecode-339.cvd.sign": "94eb76eff8cf3ab90ec3a67992727e84f9be257f294d72504228e89fa566592f"
+    },
+    "explicit_database_directory_for_all_calls": true,
+    "definition_download_or_update_performed": false,
+    "product_source_changed": false
+  },
+  "fixture": {
+    "same_single_directory_and_contents_for_both_modes": true,
+    "synthetic_targets": 68,
+    "files_of_exactly_1_MiB": 1,
+    "files_of_1_MiB_plus_one_byte": 1,
+    "empty_files": 1,
+    "small_normal_text_files_of_4096_bytes": 64,
+    "standard_nonmalicious_EICAR_test_files": 1,
+    "eligible_nonempty_files_at_most_1_MiB": 66,
+    "personal_files_or_cloud_placeholders_included": false,
+    "eicar_is_an_intentional_test_detection": true
+  },
+  "method": {
+    "sequence": [
+      "grouped initial",
+      "grouped resume",
+      "single-file initial",
+      "single-file resume"
+    ],
+    "interface": "Production pc-scanner CLI malware --batch and --batch --resume, separate private checkpoint and history for each mode.",
+    "settings": "Same input, explicit database and engine path, with only the grouping flag and isolated storage path varying by mode.",
+    "engine_observation": "Process observation records successful launches, arguments and return codes without substituting the engine or changing its options. Version queries are counted separately from actual scans.",
+    "comparison": "Compared per-target completion, engine counts, and finding kind, severity, path and signature. Observation times and per-run IDs may differ across attempts.",
+    "timings_are_context_only": true
+  },
+  "routing": {
+    "grouped_job_sizes": [
+      64,
+      2
+    ],
+    "exact_1_MiB_file_in_64_member_job": true,
+    "sole_empty_file_sent_to_single_engine": true,
+    "file_over_1_MiB_sent_to_single_engine": true,
+    "other_grouped_members_total": 65,
+    "grouped_case_single_launches": 2,
+    "grouped_argv_byte_counts": [
+      5212,
+      438
+    ],
+    "single_case_launches_all_individual": true,
+    "max_total_bytes_limit_exercised": false
+  },
+  "observed": {
+    "grouped_initial": {
+      "CLI_status": "completed",
+      "CLI_exit": 1,
+      "batch": {
+        "finished": 68,
+        "pending": 0,
+        "reused": 0,
+        "grouping": {
+          "schema": 1,
+          "mode": "enabled",
+          "engine_starts": 4,
+          "committed_jobs": 2,
+          "fallback_targets": 0,
+          "active_targets": 0
+        }
+      },
+      "counts": {
+        "scanned": 67,
+        "infected": 1,
+        "errors": 0
+      },
+      "engine_scan_starts": 4,
+      "engine_version_starts": 8,
+      "findings_total": 1,
+      "checkpoint_parts": 68,
+      "checkpoint_revision": 8,
+      "wall_seconds": 26.436315917002503,
+      "started_at_utc": "2026-12-05T00:11:59.582755+00:00",
+      "finished_at_utc": "2026-12-05T00:12:26.018928+00:00",
+      "unresolved_scopes": 0
+    },
+    "grouped_resume": {
+      "CLI_status": "completed",
+      "CLI_exit": 1,
+      "batch": {
+        "finished": 68,
+        "pending": 0,
+        "reused": 68,
+        "grouping": {
+          "schema": 1,
+          "mode": "enabled",
+          "engine_starts": 0,
+          "committed_jobs": 0,
+          "fallback_targets": 0,
+          "active_targets": 0
+        }
+      },
+      "counts": {
+        "scanned": 67,
+        "infected": 1,
+        "errors": 0
+      },
+      "engine_scan_starts": 0,
+      "engine_version_starts": 2,
+      "findings_total": 1,
+      "checkpoint_parts": 68,
+      "checkpoint_revision": 78,
+      "wall_seconds": 0.20704704197123647,
+      "started_at_utc": "2026-12-05T00:12:26.022176+00:00",
+      "finished_at_utc": "2026-12-05T00:12:26.229206+00:00",
+      "unresolved_scopes": 0
+    },
+    "single_initial": {
+      "CLI_status": "completed",
+      "CLI_exit": 1,
+      "batch": {
+        "finished": 68,
+        "pending": 0,
+        "reused": 0
+      },
+      "counts": {
+        "scanned": 67,
+        "infected": 1,
+        "errors": 0
+      },
+      "engine_scan_starts": 68,
+      "engine_version_starts": 70,
+      "findings_total": 1,
+      "checkpoint_parts": 68,
+      "checkpoint_revision": 70,
+      "wall_seconds": 661.3181602080003,
+      "started_at_utc": "2026-12-05T00:12:26.230791+00:00",
+      "finished_at_utc": "2026-12-05T00:23:27.549257+00:00",
+      "unresolved_scopes": 0
+    },
+    "single_resume": {
+      "CLI_status": "completed",
+      "CLI_exit": 1,
+      "batch": {
+        "finished": 68,
+        "pending": 0,
+        "reused": 68
+      },
+      "counts": {
+        "scanned": 67,
+        "infected": 1,
+        "errors": 0
+      },
+      "engine_scan_starts": 0,
+      "engine_version_starts": 2,
+      "findings_total": 1,
+      "checkpoint_parts": 68,
+      "checkpoint_revision": 140,
+      "wall_seconds": 0.37430920801125467,
+      "started_at_utc": "2026-12-05T00:23:27.553328+00:00",
+      "finished_at_utc": "2026-12-05T00:23:27.927688+00:00",
+      "unresolved_scopes": 0
+    }
+  },
+  "result_parity": {
+    "all_68_per_target_outcomes_equal_in_both_modes_and_resumes": true,
+    "same_engine_counts": {
+      "scanned": 67,
+      "infected": 1,
+      "errors": 0
+    },
+    "empty_file_scanned_count": 0,
+    "empty_file_finished": true,
+    "exact_1_MiB_and_larger_files_each_scanned_once_on_first_call": true,
+    "EICAR_finding": {
+      "kind": "malware",
+      "severity": "high",
+      "path": "./a01.txt",
+      "signature": "Eicar-Test-Signature"
+    },
+    "same_single_finding_without_double_counting": true,
+    "all_68_targets_reused_in_both_resumes": true,
+    "same_scan_group_and_target_ids_within_each_resume": true
+  },
+  "preservation": {
+    "finished_at_utc": "2026-12-05T00:23:28.120103+00:00",
+    "input_hashes_unchanged": true,
+    "definition_hashes_unchanged": true,
+    "existing_provider_and_wait_unchanged": true,
+    "source_unchanged": true,
+    "system_definition_directory_or_existing_checkpoints_written": false,
+    "frozen_original_accessed": false,
+    "new_429_trial_started": false,
+    "historical_successes": 6,
+    "historical_unfinished": 2
+  },
+  "repository_checks": {
+    "related_malware_regressions": {
+      "command": "python -m unittest discover -s tests -p 'test_malware*.py' -q",
+      "passed": 58,
+      "skipped": 0
+    }
+  },
+  "private_evidence_sha256": {
+    "run.py": "50d33828e895bf6b5dcd0560473213f18a86224e229ae1b7da7c9066793f7ff3",
+    "verify.py": "336bdd7dc9968bce2013191f20a747e60a66b0e2385915da7e44b30626057ba0",
+    "preflight.json": "b2dc4278ad4fa4fa84eaac37c9b1f41d79c4a67c6f00ec84ed7abfdae1038203",
+    "postflight.json": "8a50a4da97572aa850ba37e8ddb163e851319149f06c94b71d58426ef12a9a39",
+    "grouped/initial.stdout": "0c98e3351cf7b569461ffb328e1698658bcf0935b9d792c2b1baf6c5cfd1e61b",
+    "grouped/initial.stderr": "92c0b30cd35a08acac0bcdd5e89a86c3d0dbdc72b6df8e39519a163ec67f2ac6",
+    "grouped/initial-processes.jsonl": "515b9ac3ca0972d9a9dec5c238779d3d64f788ffd984e11b29ab87581447d426",
+    "grouped/initial-execution.json": "95fe04c79e8c6acad49b40b3ce70c2fd38886f4b53dc00321f24c9bab7f7ce05",
+    "grouped/initial-checkpoint.json": "58b6d0e3ab974c07162858d52bbd4a43370da5b537bfc302692d9a6e803fc88b",
+    "grouped/initial-summary.json": "d382c5526179ddefdb61c10485c5c286548a3ec789724d572865ece813ea46f5",
+    "grouped/resume.stdout": "d7ed826becd8ff8c113a7afe747713f04fc68801a64c2125659f5a9265125138",
+    "grouped/resume.stderr": "b1b9ca2500878c7395bf73d22701008ba9552532de392dae38332c2efa565265",
+    "grouped/resume-processes.jsonl": "fedd1f76c8a3d5dcfc25091fd8a798e26c4a14f8da49f89127ea014ed0a4995f",
+    "grouped/resume-execution.json": "85af8e81bfe7f19c7b65f5c2233e377610dc7ac51ddb0761c4b10788d65c92f3",
+    "grouped/resume-checkpoint.json": "22b772c4549f128138777c474aaa54ae4cb1e4ad9f8acf2ee276f6dca1de4658",
+    "grouped/resume-summary.json": "0c1bb727117493a50a7feca371df24a40962afa2bab6bda181abec7f41f60f94",
+    "single/initial.stdout": "8b0a1e9a6d9fdf6bd4a88042bfd3731a906297b1cad6d83711e413e4a20eb37f",
+    "single/initial.stderr": "3b0f64b2610e3696d672f33810b6fe5fe7336e865c3bcc8ebbaa6fecc5999ffb",
+    "single/initial-processes.jsonl": "7d5ef41fad3f29c9ada1da27527418ecdd765a64f44b33707c2e303cfe483b7b",
+    "single/initial-execution.json": "bd396403a4c9eeb1eafabff5e3a2f522bde7ada2f365f76d9d2bcb692a2678f0",
+    "single/initial-checkpoint.json": "ec97129365f7d55a06fbf71c07d26c16b0be9d12bc147fd72bc63601b13620fd",
+    "single/initial-summary.json": "4f47c89d93b958db3bd416478af5286422e76aa3750cb6c571dd1ed828c9e5f4",
+    "single/resume.stdout": "a355f43a84206d416a68f6c204f7cc58a9ed048daf2fa18da14effee0f277ea5",
+    "single/resume.stderr": "cadd20914b613ec8db29f81922778fad12a2024b4b5163e624859ecdf37d80aa",
+    "single/resume-processes.jsonl": "039d547010ef51d8bd28b548642132c0064443f4990319700440111c95638f61",
+    "single/resume-execution.json": "1869d60f2321b87e1b5cd1e86768cd831d41911b915114d9af34e3350afc089f",
+    "single/resume-checkpoint.json": "3b8e1f5aa2c4fbf2f28472891c3f1a123ecef85205d881c4c703bf3dbb43055f",
+    "single/resume-summary.json": "26154ddf4c99e7b4d130d58383f05e1122a963d4c490e11b44898eb3ece76ac9"
+  },
+  "commit_created_during_recording": false,
+  "push_performed_during_recording": false
+}
