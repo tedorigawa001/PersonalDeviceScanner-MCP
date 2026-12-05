@@ -23,7 +23,7 @@
   },
   "windows_native": {
     "status": "not_run",
-    "ci_status": "passed in run 47350372087 after two failed runs; see ci_follow_up_3",
+    "ci_status": "passed in run 47350372087 after two failed runs, and in every run since, including the released 0.12.4 (8a0ad0f); see ci_follow_up_3 to ci_follow_up_5",
     "pending": [
       "Initial installation and reuse with the default cache under Windows PowerShell.",
       "Refusal for an untrusted owner, unreadable permissions and a reparse point using isolated Windows fixtures.",
@@ -130,6 +130,20 @@
     "npm_windows": {"jobs": 4, "total": 40, "passed": 38, "failed": 0, "skipped": 2},
     "npm_macos_ubuntu": {"jobs": 8, "total": 40, "passed": 39, "failed": 0, "skipped": 1},
     "note": "Windows npm launcher jobs passed in two consecutive runs."
+  },
+  "ci_follow_up_5": {
+    "date": "2026-12-05",
+    "runs": [
+      {"run": "47354523762", "commit": "63284c0", "change": "This record and the backlog only.", "result": "All 22 jobs passed."},
+      {"run": "47357165863", "commit": "8a0ad0f", "change": "The version (0.12.4) and the SBOMs only. This commit was released as 0.12.4.", "result": "All 22 jobs passed on the third attempt. In the first two attempts Test (macos-latest, Python 3.11) was cancelled without running because no macOS arm64 runner was assigned, so only that job was run again."},
+      {"run": "47449370494", "commit": "345ec73", "change": "The backlog only.", "result": "All 22 jobs passed."}
+    ],
+    "code_change_from_previous_run": "None in the launcher, the verifier, the tests or the workflows since c913689 (ci_follow_up_3). Only the version in package.json and pc_scanner/__init__.py changed.",
+    "python": "855 tests in each of 9 jobs in every run, skipping 17 on macOS, 47 on Ubuntu and 239 on Windows.",
+    "npm_windows": {"jobs": 4, "total": 40, "passed": 38, "failed": 0, "skipped": 2},
+    "npm_macos_ubuntu": {"jobs": 8, "total": 40, "passed": 39, "failed": 0, "skipped": 1},
+    "note": "Windows npm launcher jobs passed in five consecutive runs, from ci_follow_up_3 to 345ec73. The 43 files of the published npm package 0.12.4, including npm/windows-cache.ps1, are identical to 8a0ad0f.",
+    "release_impact": "Released as 0.12.4. The real Windows checks in windows_native.pending remain."
   },
   "commit_created_during_recording": false,
   "push_performed_during_recording": false
