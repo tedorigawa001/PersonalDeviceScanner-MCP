@@ -1045,9 +1045,9 @@
     実ADBが返す簡易一覧と詳細一覧から、両方のユーザーと親への帰属を確認した。取得応答をMCPのAndroid 2ツールで再生すると4件とも `completed`。
     詳細応答だけを空にした再生では4件とも `partial` で、2ユーザーと未取得の警告を保持した。変更していないUSB判定は両方の `SOCKET` 接続を拒否。
     Android 49件・MCP 8件はすべて成功し、物理USBとメーカー固有の出力は未確認。[再受入記録](acceptance/android-user-list-emulator-2026-12-04.json)
-  - 実機で確認すること: USB 接続で `connection_type: USB` になること、メーカーによる出力の違い、MDM の仕事用プロファイル、
-    端末管理アプリが有効なときの `dumpsys device_policy` の形式（エミュレーターでは再現できず、AOSP の形式に基づく）、
-    Windows で Job Object が ADB サーバーを止めないか。
+  - 2026-12-05の物理USB受入：このMacとSamsung製Android 17端末をUSBで接続。ADB 37.0.3で `connection_type: USB` と端末での許可後の `DEVICE` を確認し、CLIの端末情報・権限情報はともに `completed`。
+    Samsung端末の簡易・詳細ユーザー一覧は通常ユーザー1件で一致し、ユーザー補助と `dumpsys device_policy` を取得できた。仕事用プロファイルは端末に存在せず、親ユーザーへの帰属の実機確認は未実施。Android回帰49件成功。端末のシリアル・モデル・アプリ名はローカルの私有証跡に保持した。[物理USB受入記録](acceptance/android-usb-samsung-2026-12-05.json)
+  - 実機で引き続き確認すること: 他メーカーの出力、MDMの仕事用プロファイルを含む `dumpsys device_policy` の形式、共有ユーザー補助設定の親への帰属、Windows で Job Object が ADB サーバーを止めないか。
   - 第2段階の候補: 署名証明書による照合、MVT / AndroidQF による詳細検査、iOS。
 
 - [x] **スキャン履歴をコマンドで確認できるようにする**（2026-10-15、方針は所有者が選択）

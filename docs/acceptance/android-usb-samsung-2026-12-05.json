@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-05",
+  "date_timezone": "Asia/Tokyo",
+  "kind": "native Android USB transport and manufacturer user-list acceptance",
+  "status": "USB transport, device information, user list and privileged-access collection passed. Work-profile attribution remains untested on a physical device.",
+  "source_commit": "90117d96d8ddf1974f033f5bc1642cb3642f15bc",
+  "design": "../android-design.md",
+  "related_records": [
+    "android-user-list-emulator-2026-12-04.json"
+  ],
+  "environment": {
+    "host": "macOS arm64",
+    "manufacturer": "samsung",
+    "android_version": 17,
+    "sdk": 37,
+    "adb_platform_tools": "37.0.3",
+    "adb_distribution_checksum_verified_against_google_repository": true,
+    "adb_apple_code_signature_verified_for_google_LLC": true,
+    "platform_tools_archive_sha256": "df21339b9371fef9b19264404338dc686f59a88a1dce634b963da344909001d6"
+  },
+  "transport": {
+    "confirmed": "USB",
+    "observed_state_transition": [
+      "UNAUTHORIZED",
+      "DEVICE"
+    ],
+    "initial_setup": "The owner adjusted Galaxy USB settings and authorized the Mac on the device. The initial host snapshots had no debugging transport.",
+    "fixed_transport_for_both_cli_queries": true,
+    "adb_server_transport": "Dedicated local UNIX socket with ADB network discovery disabled",
+    "dedicated_adb_server_stopped": true
+  },
+  "checks": {
+    "observed_at_utc": "2026-12-05T01:44:37.332315+00:00",
+    "transport_kind": "USB",
+    "transport_state": "DEVICE",
+    "CLI": {
+      "device": {
+        "status": "completed",
+        "exit": 0
+      },
+      "privileged_access": {
+        "status": "completed",
+        "exit": 0
+      }
+    },
+    "user_counts": {
+      "full": 1
+    },
+    "direct_reads": {
+      "basic_list_exit": 0,
+      "detailed_list_exit": 0,
+      "detailed_list_complete": true,
+      "detailed_entry_count": 1,
+      "app_user_list_agrees_with_direct_parse": true
+    },
+    "fixed_USB_transport_for_all_cli_commands": true,
+    "accessibility_read_for_all_reported_users": true,
+    "profile_accessibility": {
+      "detected": false,
+      "shared_links_match": null,
+      "parent_reads_succeeded": null,
+      "direct_parent_component_count": null,
+      "parent_attributions_match_direct_reads": null,
+      "no_accessibility_attributed_to_work_profile": null
+    },
+    "unavailable_items_by_category": {},
+    "unavailable_total": 0
+  },
+  "oem_device_policy": {
+    "command_observed": "dumpsys device_policy",
+    "parsed_without_unavailable_entries": true,
+    "owner_entries": 0,
+    "attributed_access_entries": {
+      "accessibility": 1,
+      "notification_listener": 4,
+      "device_admin": 3
+    }
+  },
+  "limits": {
+    "physical_managed_profile_retested": false,
+    "reason": "The device exposed one full user and zero managed profiles. Parent-profile attribution needs a real device with an existing managed profile.",
+    "additional_manufacturers_or_managed_policy_configurations_retested": false,
+    "native_MCP_retested": false
+  },
+  "preservation": {
+    "read_only_device_queries": true,
+    "device_settings_app_installation_or_profile_creation_by_scanner": false,
+    "serial_user_labels_device_model_and_app_details_kept_local": true,
+    "owner_only_evidence_location": true,
+    "prior_clamav_working_tree_changes_left_in_place": true
+  },
+  "private_evidence_sha256": {
+    "anonymous-summary.json": "56d4584a6a651114c48f9bdc7c2b89a853fa3a5509ae200996d51ebbafe9446b",
+    "cli-device.stdout": "b41885469c1e2090275a2d78cf05a60ec53e8e8250110c5310cc313b87209677",
+    "cli-privileged_access.stdout": "f272c06a81b8247678a90bad1f2967ac12cc2d18011658e1ac60fd62658e7445",
+    "adb-call-trace.jsonl": "8d29260a19a0f932b8482ee4ecbefabccaf4d04d7d121fc137b4b4717aeafc16"
+  },
+  "private_evidence_not_hashed": {
+    "files": ["users-basic.stdout", "users-detailed.stdout"],
+    "reason": "Each list is short and fixed in form, so a published hash would let a guessed device user label be confirmed. Both files are kept with the other evidence."
+  },
+  "verification": {
+    "related_android_tests": {
+      "command": "python -m unittest discover -s tests -p 'test_android*.py' -q",
+      "passed": 49,
+      "skipped": 0
+    }
+  },
+  "commit_created_during_recording": false,
+  "push_performed_during_recording": false
+}
