@@ -444,8 +444,11 @@ test('Windows refuses an unverified cache before setup and never reuses an unver
 test('a Windows refusal gives the reason from the verifier, PowerShell, its exit code or a timeout', (context) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-scanner-windows-acl-'));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  assert.match(fs.readFileSync(path.join(ROOT, 'npm', 'windows-cache.ps1'), 'utf8'),
-    /\[Console\]::Error\.WriteLine\('refused: ' \+/);
+  const script = fs.readFileSync(path.join(ROOT, 'npm', 'windows-cache.ps1'), 'utf8');
+  assert.match(script, /\$line = 'refused: ' \+/);
+  // UTF-8 on the raw handle, not the console code page, so a non-ASCII folder name stays readable.
+  assert.match(script, /\[Text\.Encoding\]::UTF8\.GetBytes\(\$line\)[\s\S]*\[Console\]::OpenStandardError\(\)/);
+  assert.doesNotMatch(script, /\[Console\]::Error\b/);
   const cases = [
     [{ status: 1, stdout: '', stderr: 'refused: Another account S-1-1-0 can change cache entry C:\\cache\\x '
       + '(access 0x00000002, flags None)\r\n' },
@@ -459,13 +462,16 @@ test('a Windows refusal gives the reason from the verifier, PowerShell, its exit
     [{ status: 1, stdout: '', stderr: "refused: Untrusted owner 'S-1-5-21-1' of cache entry C:\\a\u001b[31m\u0007b\r\n" },
       /Reason: Untrusted owner 'S-1-5-21-1' of cache entry C:\\a \[31m b$/],
     [{ status: 1, stdout: '', stderr: `refused: ${'x'.repeat(500)}` }, new RegExp(`Reason: ${'x'.repeat(400)}\\.\\.\\.$`)],
+    // A right-to-left override would show "exe.txt" as "txt.exe"; non-ASCII names are kept.
+    [{ status: 1, stdout: '', stderr: 'refused: Untrusted owner of cache entry C:\\キャッシュ\\\u202eexe.txt\u200b\r\n' },
+      /Reason: Untrusted owner of cache entry C:\\キャッシュ\\ exe\.txt$/],
   ];
   const calls = mockWindowsCacheCheck(context, cases.map(([reply]) => reply));
   for (const [, expected] of cases) {
     assert.throws(() => launcher.requirePrivate(root, 'win32'), (error) => {
       assert.ok(error instanceof launcher.LauncherError);
       assert.match(error.message, expected);
-      assert.doesNotMatch(error.message, /[\u0000-\u001f\u007f-\u009f]/);
+      assert.doesNotMatch(error.message, /[\u0000-\u001f\u007f-\u009f]|\p{Cf}/u);
       return true;
     });
   }
@@ -480,6 +486,17 @@ test('the Windows verifier compares byte-based ACL enums only as integers', () =
   assert.doesNotMatch(script, new RegExp(String.raw`${value}\s+${operator}`, 'i'));
   assert.doesNotMatch(script, new RegExp(String.raw`${operator}\s+${value}`, 'i'));
   assert.match(script, /\(\[int\]\$ace\.AceFlags -band \$inheritOnlyFlag\) -ne 0/);
+});
+
+test('Windows refuses folder names that Windows would read as another folder or a data stream', (context) => {
+  // Windows drops a trailing dot or space from the last part of a path, so the verifier would check a twin folder.
+  const calls = mockWindowsCacheCheck(context, []);
+  for (const folder of ['D:\\mcp-cache \\0.12.4-0123456789abcdef', 'D:\\mcp-cache.\\env', 'D:\\cache\\env. ',
+    'D:\\cache:stream\\env', 'D:/cache /env']) {
+    assert.throws(() => launcher.requirePrivate(folder, 'win32', 'tree'),
+      /Cannot verify Windows cache.*Reason: a folder name in the path ends in a dot or a space, or holds a colon\.$/);
+  }
+  assert.deepEqual(calls, []);
 });
 
 test('Windows rejects a drive alias that would hide parent folders from the ACL check', (context) => {
@@ -497,7 +514,8 @@ test('the Windows cache check protects environment files, accepts an Administrat
     context.after(() => fs.rmSync(container, { recursive: true, force: true }));
     const root = path.join(container, 'cache');
     const environment = path.join(root, 'environment');
-    const entry = path.join(environment, 'entry.txt');
+    // A non-ASCII name must reach the refusal message intact, whatever the console code page.
+    const entry = path.join(environment, 'エントリー-é.txt');
     fs.mkdirSync(environment, { recursive: true });
     fs.writeFileSync(entry, 'fixture');
     const icacls = path.win32.join(process.env.SystemRoot, 'System32', 'icacls.exe');
@@ -517,7 +535,12 @@ test('the Windows cache check protects environment files, accepts an Administrat
       context.diagnostic('not elevated, so an Administrators owner was not checked');
     }
     acl(entry, '/grant', '*S-1-1-0:(W)');
-    assert.throws(() => launcher.requirePrivate(environment, 'win32', 'tree'), /Cannot verify Windows cache/);
+    // The verifier may print the temporary folder with its long name rather than the 8.3 name Node gave, so only the
+    // end of the path is compared.
+    assert.throws(() => launcher.requirePrivate(environment, 'win32', 'tree'), (error) => {
+      assert.match(error.message, /Reason: Another account S-1-1-0 can change cache entry .*\\cache\\environment\\エントリー-é\.txt \(access /);
+      return true;
+    });
     acl(entry, '/remove:g', '*S-1-1-0');
     acl(container, '/grant', '*S-1-1-0:(AD)');
     launcher.requirePrivate(environment, 'win32', 'tree');

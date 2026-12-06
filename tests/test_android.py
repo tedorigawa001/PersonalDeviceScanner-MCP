@@ -183,6 +183,25 @@ class ParserTests(unittest.TestCase):
         users, _, _ = android.parse_users(ANDROID_10_USERS.replace("{10:Work:", "{10:W:13} running\n\tUserInfo{0:O:"), None)
         self.assertEqual(users[0], {"user_id": 0, "kind": "full", "parent_user_id": None})
 
+    def test_detailed_list_accepts_unnamed_and_zero_flags(self):
+        # UserInfo.flagsToString names the known flags and appends other bits as hex without "0x"; no flags print "0".
+        # These once made a normal list incomplete, so the result was partial.
+        for owner, profile in (("SYSTEM|4000000", "INITIALIZED|MANAGED_PROFILE|PROFILE"), ("SYSTEM", "0"),
+                               ("SYSTEM", "ffffffff80000000")):
+            with self.subTest(owner=owner, profile=profile):
+                detailed = (ANDROID_16_USER_LIST.replace("PRIMARY|SYSTEM (running)", f"PRIMARY|{owner} (running)")
+                            .replace("flags=INITIALIZED|MANAGED_PROFILE|PROFILE", f"flags={profile}"))
+                users, listed, complete = android.parse_users(ANDROID_16_USERS, detailed)
+                self.assertTrue(complete)
+                self.assertEqual(listed, {0, 10})
+                self.assertEqual(users, [{"user_id": 0, "kind": "full", "parent_user_id": None},
+                                         {"user_id": 10, "kind": "managed_profile", "parent_user_id": 0}])
+        # Lowercase names or "0x" are not Android's format and still leave the list incomplete.
+        for flags in ("FULL|system", "0x4000000"):
+            with self.subTest(flags=flags):
+                detailed = ANDROID_16_USER_LIST.replace("ADMIN|FULL|INITIALIZED|MAIN|PRIMARY|SYSTEM", flags)
+                self.assertFalse(android.parse_users(ANDROID_16_USERS, detailed)[2])
+
     def test_profile_parent_unknown_with_two_full_users(self):
         users, _, _ = android.parse_users("UserInfo{0:a:13}\nUserInfo{11:b:10}\nUserInfo{12:c:30}", "")
         self.assertEqual(users[2], {"user_id": 12, "kind": "managed_profile", "parent_user_id": None})

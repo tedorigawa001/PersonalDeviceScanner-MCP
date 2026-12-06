@@ -235,7 +235,13 @@ the npm package holds a small launcher, this project's Python code and the lock 
   path and the selected environment's files. Use a local NTFS or ReFS drive with ordinary directories. The cache may
   belong to you or to the Administrators group, as it does after a setup from an administrator terminal. An unsafe or
   unreadable permission check stops startup, and the error gives the reason. The first run with these checks builds a
-  new environment alongside the old one.
+  new environment alongside the old one. A cache path with a folder name that ends in a dot or a space, or that holds
+  a colon, is refused, because Windows would read it as another folder.
+  - The check covers the cache, not the Python installation that the environment was created from: its
+    `python.exe` still runs that installation's files. Use a Python installed where other accounts cannot write, such as
+    the default per-user folder or Program Files, not a folder created directly under a drive such as `C:\Python3x`.
+  - Where Windows Defender Application Control or AppLocker puts PowerShell in Constrained Language mode, the check
+    cannot run and startup stops; there, install from the project folder as in "2. Install this project" instead.
 - It looks for `python3.15`, `python3.14`, `python3.13` … `python3` (Windows: `py -3.15`, `py -3.14`, `py -3`, `python`) in the absolute folders on
   `PATH` only. It never looks in the current folder (which Windows would otherwise search first) or in relative `PATH`
   entries such as `.`, so a program named like Python in a downloads folder is not run. To choose one, set

@@ -163,8 +163,9 @@ function windowsCheckReason(result) {
       : `PowerShell exited with ${result.status ?? result.signal}`;
     if (detail.trim()) reason += `: ${detail}`;
   }
-  // One line without terminal control characters, whatever PowerShell or a folder name contained.
-  reason = reason.replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ').replace(/\s+/g, ' ').trim();
+  // One line without terminal control characters or invisible format characters (such as a right-to-left override that
+  // would show a name reversed), whatever PowerShell or a folder name contained.
+  reason = reason.replace(/[\u0000-\u001f\u007f-\u009f]|\p{Cf}/gu, ' ').replace(/\s+/g, ' ').trim();
   return reason.length > 400 ? `${reason.slice(0, 400)}...` : reason;
 }
 
@@ -173,6 +174,12 @@ function requirePrivate(folder, platform = process.platform, mode = 'directory')
   if (platform === 'win32') {
     const refusal = `Cannot verify Windows cache ownership and write permissions: ${folder}. `
       + 'Use a directory on a local NTFS or ReFS volume that other users cannot modify.';
+    // Windows drops trailing dots and spaces from the last part of a path, so the verifier would read a different folder
+    // than the one used here. A colon after the drive names an alternate data stream.
+    const normalized = path.win32.normalize(folder);
+    if (normalized.slice(path.win32.parse(normalized).root.length).split('\\').some((part) => /[. ]$|:/.test(part))) {
+      throw new LauncherError(`${refusal} Reason: a folder name in the path ends in a dot or a space, or holds a colon.`);
+    }
     const windows = process.env.SystemRoot;
     if (!windows || !/^[A-Za-z]:[\\/]/.test(windows)) {
       throw new LauncherError('Cannot verify Windows cache ownership and write permissions: SystemRoot is unavailable');

@@ -110,6 +110,11 @@ try {
     # One line for the launcher's refusal message: the entry and the account, attribute or error that failed, and where.
     $where = ''
     if ($_.InvocationInfo.ScriptLineNumber -gt 0) { $where = " (verifier line $($_.InvocationInfo.ScriptLineNumber))" }
-    [Console]::Error.WriteLine('refused: ' + ($_.Exception.Message -replace '\s+', ' ').Trim() + $where)
+    $line = 'refused: ' + ($_.Exception.Message -replace '\s+', ' ').Trim() + $where + "`n"
+    # UTF-8 bytes on the raw handle: the console code page would garble a non-ASCII folder name.
+    $bytes = [Text.Encoding]::UTF8.GetBytes($line)
+    $stream = [Console]::OpenStandardError()
+    $stream.Write($bytes, 0, $bytes.Length)
+    $stream.Flush()
     exit 1
 }

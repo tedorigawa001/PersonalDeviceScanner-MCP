@@ -255,7 +255,8 @@ def parse_users(pm_users: str, user_list: str | None) -> tuple[list[dict], set[i
     for index, start in enumerate(starts):
         entry = text[start.start():starts[index + 1].start() if index + 1 < len(starts) else len(text)]
         # Read from the end: the name before it may contain anything, even ", type=".
-        match = re.search(r", type=([\w.]+), flags=[A-Z_|]*((?: \([^()]*\))*)\s*\Z", entry)
+        # Android names known flags and prints the rest as hex without "0x" (FULL|SYSTEM|4000000), or "0" for none.
+        match = re.search(r", type=([\w.]+), flags=(?:[A-Z_]+\|)*(?:[A-Z_]+|[0-9a-f]+)?((?: \([^()]*\))*)\s*\Z", entry)
         if match:
             parent = re.search(r"\(parentId=(\d+)\)", match.group(2))
             details.setdefault(int(start.group(1)), (match.group(1), int(parent.group(1)) if parent else None))
