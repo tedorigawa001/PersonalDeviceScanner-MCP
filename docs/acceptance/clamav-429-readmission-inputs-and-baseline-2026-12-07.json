@@ -1,0 +1,377 @@
+{
+  "date": "2026-12-07",
+  "date_timezone": "Asia/Tokyo",
+  "kind": "Acquisition and verification of a second signed ClamAV daily version, with initial preparation of an independent 429 case",
+  "status": "Both signed input versions verified. Control publication, case baseline publication and reuse passed. The case is waiting for its normal interval before the first 429 response.",
+  "source_commit": "70534e50eefddda763c7dba9cd3c08a01d265b9c",
+  "source_module_count": 29,
+  "design": "../clamav-preserved-stage-recovery-design.md",
+  "related_records": [
+    "clamav-readmission-cvd-baseline-macos-2026-12-04.json",
+    "clamav-cvd-28201-offline-rehearsal-linux-2026-12-04.json",
+    "freshclam-429-recovery-linux-2026-11-10.json"
+  ],
+  "official_acquisition": {
+    "source": "https://database.clamav.net",
+    "freshclam_version": "1.5.4",
+    "database_scope": "daily only",
+    "freshclam_invocations": 1,
+    "previous_wait_guard_honored": true,
+    "existing_expired_guard_bytes_preserved": true,
+    "earlier_download_provider_state_reused_and_bytes_still_equal": true,
+    "started_time_utc": "2026-12-07T03:12:03.922952+00:00",
+    "exit_code": 0,
+    "seconds": 11.025,
+    "finished_time_utc": "2026-12-07T03:12:14.948763+00:00",
+    "minimum_next_attempt_utc": "2026-12-08T03:12:14.948763+00:00",
+    "http_statuses": [
+      200,
+      200
+    ],
+    "verified_TLS_chains": 2,
+    "TLS_hostname_matches": 2,
+    "retry_after_headers": [],
+    "cooldown_reported": false,
+    "provider_sha256_after": "26cb045da7c4dff7f424155eb3020f93221c37233f047dc75e9111f245f6ad4a",
+    "recorded_minimum_next_official_acquisition_jst": "2026-12-08T12:12:15+09:00",
+    "normal_OS_definition_path_written": false,
+    "reference": "https://docs.clamav.net/manual/Usage/SignatureManagement.html"
+  },
+  "input_verification": {
+    "distinct_daily_versions_verified": 2,
+    "baseline_daily": 28201,
+    "update_daily": 28203,
+    "bundles": {
+      "baseline": [
+        {
+          "file": "daily.cvd",
+          "version": 28201,
+          "bytes": 23445186,
+          "sha256": "83d0e569082d5e5b05b3f1fe57392d4b8140db7dc7312c14dc0d9a011274e159",
+          "built_at_jst": "2026-12-04T15:28:40+09:00",
+          "embedded_sigtool_exit": 0,
+          "detached": {
+            "file": "daily-28201.cvd.sign",
+            "bytes": 9078,
+            "sha256": "b603dbe487858de2a1eb086aee8f8abb39431c7a38af4e8d9f950fb440c59431",
+            "sigtool_exit": 0,
+            "signer": "ClamAV_datafiles_release"
+          }
+        },
+        {
+          "file": "main.cvd",
+          "version": 63,
+          "bytes": 89072577,
+          "sha256": "0b2182d229f46981ec8f535382222f7c9dfdd656b250ad47988b910a8d302365",
+          "built_at_jst": "2025-12-17T08:18:22+09:00",
+          "embedded_sigtool_exit": 0,
+          "detached": {
+            "file": "main-63.cvd.sign",
+            "bytes": 9078,
+            "sha256": "c030a2235e0ac8b53f95bc6f79563c2b3ddfdcf4fd1d722634578a79530898e2",
+            "sigtool_exit": 0,
+            "signer": "ClamAV_datafiles_release"
+          }
+        },
+        {
+          "file": "bytecode.cvd",
+          "version": 339,
+          "bytes": 281702,
+          "sha256": "6d4aa01f219e988060fc419f495d07f27e0cdf1a2cccc065971da922c76f7ffb",
+          "built_at_jst": "2025-09-11T21:29:19+09:00",
+          "embedded_sigtool_exit": 0,
+          "detached": {
+            "file": "bytecode-339.cvd.sign",
+            "bytes": 9078,
+            "sha256": "94eb76eff8cf3ab90ec3a67992727e84f9be257f294d72504228e89fa566592f",
+            "sigtool_exit": 0,
+            "signer": "ClamAV_datafiles_release"
+          }
+        }
+      ],
+      "update": [
+        {
+          "file": "daily.cvd",
+          "version": 28203,
+          "bytes": 23445192,
+          "sha256": "9e78fa1a680c9833b01b8e570b92931b9a2369e30636d7cec847bee6ccd1532e",
+          "built_at_jst": "2026-12-06T15:28:47+09:00",
+          "embedded_sigtool_exit": 0,
+          "detached": {
+            "file": "daily-28203.cvd.sign",
+            "bytes": 9078,
+            "sha256": "c3caa60d89997b50b10e9b10caf69cda2e21251371aa3a85b47d4145da0dde0e",
+            "sigtool_exit": 0,
+            "signer": "ClamAV_datafiles_release"
+          }
+        },
+        {
+          "file": "main.cvd",
+          "version": 63,
+          "bytes": 89072577,
+          "sha256": "0b2182d229f46981ec8f535382222f7c9dfdd656b250ad47988b910a8d302365",
+          "built_at_jst": "2025-12-17T08:18:22+09:00",
+          "embedded_sigtool_exit": 0,
+          "detached": {
+            "file": "main-63.cvd.sign",
+            "bytes": 9078,
+            "sha256": "c030a2235e0ac8b53f95bc6f79563c2b3ddfdcf4fd1d722634578a79530898e2",
+            "sigtool_exit": 0,
+            "signer": "ClamAV_datafiles_release"
+          }
+        },
+        {
+          "file": "bytecode.cvd",
+          "version": 339,
+          "bytes": 281702,
+          "sha256": "6d4aa01f219e988060fc419f495d07f27e0cdf1a2cccc065971da922c76f7ffb",
+          "built_at_jst": "2025-09-11T21:29:19+09:00",
+          "embedded_sigtool_exit": 0,
+          "detached": {
+            "file": "bytecode-339.cvd.sign",
+            "bytes": 9078,
+            "sha256": "94eb76eff8cf3ab90ec3a67992727e84f9be257f294d72504228e89fa566592f",
+            "sigtool_exit": 0,
+            "signer": "ClamAV_datafiles_release"
+          }
+        }
+      ]
+    },
+    "main_bytecode_and_detached_hashes_identical_between_bundles": true,
+    "Mac_sigtool_embedded_and_detached_checks_per_bundle": 3,
+    "Docker_sigtool_embedded_and_detached_checks_per_bundle": 3,
+    "transferred_inputs_and_committed_source_hashes_match": true
+  },
+  "freshness": {
+    "checked_jst": "2026-12-07T12:12:48.101875+09:00",
+    "illustrative_completion_jst": "2026-12-10T13:12:48.101875+09:00",
+    "planned_intervals_hours": {
+      "initial_normal_local_wait": 24,
+      "retry_after": 48,
+      "setup_recovery_and_rescan_margin": 1
+    },
+    "baseline_valid_through_jst": "2026-12-11T15:28:40+09:00",
+    "update_valid_through_jst": "2026-12-13T15:28:47+09:00",
+    "baseline_margin_at_illustrative_completion_seconds": 94551.898125,
+    "both_pass_projected_completion": true,
+    "confirmed_after_case_publication": {
+      "normal_case_wait_until_jst": "2026-12-08T12:15:05.002616+09:00",
+      "earliest_429_jst_rounded_up": "2026-12-08T12:15:06+09:00",
+      "earliest_48_hour_point_jst_rounded_up": "2026-12-10T12:15:06+09:00",
+      "illustrative_latest_step_completion_with_one_hour_budget_jst": "2026-12-10T13:15:06+09:00",
+      "baseline_margin_seconds_at_projected_completion": 94414.997384,
+      "both_pass_projected_completion": true
+    },
+    "note": "The forecast uses the new case's actual ordinary wait plus 48 hours and one hour for recovery, update and rescan. Recompute with the actual response and provider deadline before continuing."
+  },
+  "isolated_case": {
+    "id": "7a5361d9408716ae110d4424bdf288bb54c21f529ffd3b48f82ddc076170e5de",
+    "name": "pc-scanner-429-seconds-20261207-7jyh3hv6",
+    "image": "sha256:20fd8ed13f28e2b3e10a54c9b2fe018c8e8d5a2549a79fc3b55fc1ea82021ada",
+    "user": "10001:10001",
+    "network": "none",
+    "mounts": [],
+    "published_ports": {},
+    "cap_drop": [
+      "ALL"
+    ],
+    "security": [
+      "no-new-privileges:true"
+    ],
+    "image_pulled": false,
+    "test_server": "HTTP on container loopback only",
+    "private_control_store_separate_from_case_store": true,
+    "bundles_transferred_no_mounts": true,
+    "synthetic_files": 8,
+    "HTTP_response_counts": {
+      "404": 9,
+      "206": 7,
+      "200": 12
+    },
+    "HTTP_429_responses_issued": 0,
+    "control_publish": {
+      "signature_check": {
+        "engine": "1.5.4",
+        "version": 28203,
+        "built_at": "2026-12-06T06:28:47+00:00",
+        "freshness": "fresh",
+        "detached_signatures": {
+          "main.cvd": "verified",
+          "daily.cvd": "verified",
+          "bytecode.cvd": "verified"
+        }
+      },
+      "current_content": "01234e4b99fd41929352bc4da4d33e89756f38718ebccae5a8399ca899318e7a",
+      "publication_confirmed": true,
+      "attempt": {
+        "next_attempt": 1796699691.9485035,
+        "pending": false
+      },
+      "provider_sync": {
+        "provider_hash": "d8fb43165cfa549416622a5aef0854bd5e06fae93b165d4041931c22538292a6",
+        "stage": "stage-3dfd1aedd9b709fed1cdbdf53630d2a9",
+        "status": "synced"
+      },
+      "HTTP_count": 12
+    },
+    "case_publish": {
+      "signature_check": {
+        "engine": "1.5.4",
+        "version": 28201,
+        "built_at": "2026-12-04T06:28:40+00:00",
+        "freshness": "fresh",
+        "detached_signatures": {
+          "main.cvd": "verified",
+          "daily.cvd": "verified",
+          "bytecode.cvd": "verified"
+        }
+      },
+      "current_content": "b1fcd4cf054b9916fabe58e2acbd97076756386e1b7111ba4441ed6c13295f76",
+      "publication_confirmed": true,
+      "attempt": {
+        "next_attempt": 1796699705.0026162,
+        "pending": false
+      },
+      "provider_sync": {
+        "provider_hash": "9921e570c1845cb5f36392d004caa49948323f36d4fef9a5a21774754752d295",
+        "stage": "stage-3382ad7d8eb7853272b1d5c2b3954530",
+        "status": "synced"
+      },
+      "HTTP_count": 12
+    },
+    "initial_scan": {
+      "counts": {
+        "scanned": 8,
+        "infected": 0,
+        "errors": 0
+      },
+      "batch": {
+        "finished": 8,
+        "pending": 0,
+        "reused": 0,
+        "grouping": {
+          "schema": 1,
+          "mode": "enabled",
+          "engine_starts": 1,
+          "committed_jobs": 1,
+          "fallback_targets": 0,
+          "active_targets": 0
+        }
+      },
+      "actual_scan_starts": 1,
+      "checkpoint_group": "124ef0405a2e14f56b96bc5136e28ed6",
+      "parts": [
+        "sample-0.txt",
+        "sample-1.txt",
+        "sample-2.txt",
+        "sample-3.txt",
+        "sample-4.txt",
+        "sample-5.txt",
+        "sample-6.txt",
+        "sample-7.txt"
+      ]
+    },
+    "same_definition_resume": {
+      "counts": {
+        "scanned": 8,
+        "infected": 0,
+        "errors": 0
+      },
+      "batch": {
+        "finished": 8,
+        "pending": 0,
+        "reused": 8,
+        "grouping": {
+          "schema": 1,
+          "mode": "enabled",
+          "engine_starts": 0,
+          "committed_jobs": 0,
+          "fallback_targets": 0,
+          "active_targets": 0
+        }
+      },
+      "actual_scan_starts": 0,
+      "checkpoint_group": "124ef0405a2e14f56b96bc5136e28ed6",
+      "parts": [
+        "sample-0.txt",
+        "sample-1.txt",
+        "sample-2.txt",
+        "sample-3.txt",
+        "sample-4.txt",
+        "sample-5.txt",
+        "sample-6.txt",
+        "sample-7.txt"
+      ]
+    },
+    "same_checkpoint_and_target_names": true,
+    "HTTP_requests_during_scans": 0,
+    "early_update_probe_and_stop": {
+      "normal_interval_early_update_refused": true,
+      "early_exit_code": 2,
+      "early_status": "partial",
+      "early_update_status": "rate_limited",
+      "early_freshclam_invocations": 0,
+      "early_HTTP_requests": 0,
+      "metadata_equal_after_scan_probe_and_stop": true,
+      "store_metadata_sha256": {
+        "current.json": "9e1b87a5c86bf5ecbe5b6bc1e044e005145dce5d8bce6023f70e50b2abe56e8f",
+        "attempt.json": "f986bd8f6c0bdba70dba2361cd6139d3d1a892c04373ed08c181c46b15dedb5b",
+        "provider.dat": "9921e570c1845cb5f36392d004caa49948323f36d4fef9a5a21774754752d295",
+        "provider-sync.json": "392d4fc8c38966c160380324b1890b79a5530abf32c043b89195562f8b2a9d9d"
+      },
+      "case_stopped_preserved": true,
+      "only_parent_sleep_before_stop": true
+    }
+  },
+  "remaining": {
+    "first_429_issued": false,
+    "provider_48_hour_wait_started": false,
+    "post_429_restart_early_retry_and_recovery_confirmed": false,
+    "new_definition_invalidation_and_rescan_confirmed": false,
+    "blocker": "The new case's ordinary 24 hour interval must elapse before the first 429 can be issued. Its saved deadline and provider state remain in the stopped case."
+  },
+  "preservation": {
+    "frozen_original_or_existing_containers_accessed": false,
+    "existing_wait_deadlines_changed": false,
+    "original_successful": 6,
+    "original_unfinished": 2,
+    "cached_follow_up_counted_separately": true,
+    "existing_archive_restore_still_unverified": true,
+    "historical_records_match_committed_sha256": {
+      "freshclam-429-recovery-linux-2026-11-10.json": "94f52f5a69c4358da1cabac702a1934042f353358ab744d01e5d89864c35d230",
+      "freshclam-http-seconds-cached-recovery-linux-2026-11-12.json": "9233c70c7d030d84f343c722d946ff5a2015061a1eb3aece2f925b0b1ad98235",
+      "clamav-cld-stage-investigation-2026-11-10.json": "ab6c9bec81d52d3c8fd33f74a3fcceae7bf22888c7a630cbcb59a6bd9d014376",
+      "clamav-readmission-cvd-baseline-macos-2026-12-04.json": "d7413645d06f143d2ef4bd1da03416ab1fe1a901b0edee26349330cc050c3a33",
+      "clamav-frozen-archive-restore-preflight-2026-12-04.json": "f8012e4edd28cc5087c51b053d82329178b572013a0c72ac5fce84817d2afba7",
+      "clamav-cvd-28201-offline-rehearsal-linux-2026-12-04.json": "62defc5cb3b9a85f00fbe078b8c2aa1e833b867e88097ba27cd344ad30702dff"
+    }
+  },
+  "private_evidence_sha256": {
+    "official_acquisition": {
+      "started.json": "890c95fc236f6e39bc4379aedeea3fa95dbc0e5a1bba90cd3034dc416e4c7c23",
+      "result.json": "9333acecbf3ec5d5f3096f6406db15cff4de91d3d5204fd3f8f3971a6bd0ab4d",
+      "freshclam-network.log": "660fbc02cad9caf61ba803e6f66ad6a0de73833c1a4abf1c634bfae6a7cd05fc",
+      "verification.json": "a476941be637bb7e8c5ab8554edd10e30869b507bbb0f2ad4622c5dca6cfb5d3"
+    },
+    "Docker": {
+      "isolation.json": "1453b3d99f3eb9178b19fb41a8d060c928ed966a784d75f8a7744a25a01c8e06",
+      "manifest.json": "bb4f587f64e18858fc2a88752c3578908d5b4d19b02f211a28decd96d3d6bd19",
+      "runner.py": "c80f7356c038d8f8b414f2b68aa7dead310f8c5999c4ed75374521abacf9b905",
+      "output.tar": "f5c0074a6f138295698a0bc2b4432b5d46e2db31ffe6f19fb0e785b5de4800c1",
+      "output/phase1.json": "b152380fb43fc7a70254c98807eb39716d520cd5ea41fad08c285cf4b09fbcd0",
+      "output/mirror-events.jsonl": "74ae51bdfe0aabdcc70ecb2437235c964a09bbaa18f8c63829142504fb1826b4",
+      "output/clamscan-calls.jsonl": "5affb683a0be1a2d6149f74507c0bafb5fde7f0b27849f1b33ddbb2dd258cc47",
+      "post-stop.json": "3b8205e31818f86bd3d6a587e71beaf1e30d4a14a2b30865b90ec768b9116121",
+      "early-update.stdout": "f1afda5e133a0d645b5963452835e97f563708abfb3c411c0ca48cf15f83d64a"
+    }
+  },
+  "verification": {
+    "related_regressions": {
+      "command": "python -m unittest discover -s tests -p 'test_signature*.py' -q",
+      "passed": 138,
+      "skipped": 0
+    }
+  },
+  "commit_created_during_recording": false,
+  "push_performed_during_recording": false
+}
