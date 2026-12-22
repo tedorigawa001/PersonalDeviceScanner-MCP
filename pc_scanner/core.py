@@ -1110,15 +1110,24 @@ class Scanner:
         return root, target
 
     def _malware(self, *args, **kwargs):
-        from .malware_group import database_state
+        from .malware_group import database_state, engine_state
         explicit = bool(self.local.get("clamav_database_directory"))
         before = database_state(self) if explicit else None
+        engine = engine_state(self)
         report = self._malware_engine(*args, **kwargs)
+        changed = []
         if explicit and (before is None or before != database_state(self)):
+            changed.append(("definitions_changed",
+                            "Definitions changed or could not be verified; this result cannot be reused"))
+        # The version is read before the scan starts, so a replaced engine would report the wrong one.
+        if engine is None or engine != engine_state(self):
+            changed.append(("engine_changed", "The ClamAV engine was replaced during this scan; scan again"))
+        if changed:
             from . import coverage
             report["status"] = "partial" if report["status"] != "error" else "error"
-            report["data"]["definitions_changed"] = True
-            report["warnings"].append("Definitions changed or could not be verified; this result cannot be reused")
+            for field, warning in changed:
+                report["data"][field] = True
+                report["warnings"].append(warning)
             issues = report["data"].get("_coverage_issues", []) + [
                 coverage.issue(args[1] if len(args) > 1 else kwargs.get("relative_path", "."), "changed_during_scan", "subtree_remainder")]
             coverage.attach(report, issues, report["data"].get("coverage", {}).get("assessment_limits", []))

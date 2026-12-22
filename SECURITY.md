@@ -72,7 +72,8 @@ the release workflows, and the published npm package `personal-device-scanner-mc
 Out of scope:
 
 - Vulnerabilities in osquery, ClamAV, Wazuh, adb, the AI client, or the MyJVN, GitHub and Google services: please
-  report them to those projects.
+  report them to those projects. The engines read untrusted files, so keep them up to date: ClamAV before 1.5.5 (or 1.4.7 in
+  the 1.4 line) has known vulnerabilities that a crafted file can trigger during a scan.
 - What the engines do not detect (a missed malware sample or CVE), and the other limitations in the README.
 - Anything that needs code already running as the owner or an administrator, or a change to the owner's configuration
   file: the owner and the configuration are trusted (see "Operating assumptions" in the README).
@@ -146,7 +147,8 @@ Android のシリアル番号が含まれることがあります。できるだ
 対象外：
 
 - osquery・ClamAV・Wazuh・adb・AI クライアント、MyJVN・GitHub・Google のサービスの脆弱性。それぞれのプロジェクトに
-  報告してください。
+  報告してください。エンジンは信頼できないファイルを読むので、最新に保ってください。ClamAV の 1.5.5 より前（1.4 系では 1.4.7 より前）には、
+  細工されたファイルの検査中に悪用されうる既知の脆弱性があります。
 - エンジンが検出できないもの（見逃したマルウェアや CVE）と、README のそのほかの制限事項
 - すでに所有者や管理者として動いているコード、または所有者の設定ファイルの変更が必要なもの。所有者と設定は信頼する前提です
   （README の「動作上の前提」）。

@@ -174,10 +174,11 @@ function requirePrivate(folder, platform = process.platform, mode = 'directory')
   if (platform === 'win32') {
     const refusal = `Cannot verify Windows cache ownership and write permissions: ${folder}. `
       + 'Use a directory on a local NTFS or ReFS volume that other users cannot modify.';
-    // Windows drops trailing dots and spaces from the last part of a path, so the verifier would read a different folder
-    // than the one used here. A colon after the drive names an alternate data stream.
+    // Windows drops trailing dots and spaces from the last part of a path, and .NET Framework, which the verifier uses,
+    // other white space too (a no-break space, for example), so the verifier would read a different folder than the one
+    // used here. A colon after the drive names an alternate data stream.
     const normalized = path.win32.normalize(folder);
-    if (normalized.slice(path.win32.parse(normalized).root.length).split('\\').some((part) => /[. ]$|:/.test(part))) {
+    if (normalized.slice(path.win32.parse(normalized).root.length).split('\\').some((part) => /[.\s\u0085]$|:/.test(part))) {
       throw new LauncherError(`${refusal} Reason: a folder name in the path ends in a dot or a space, or holds a colon.`);
     }
     const windows = process.env.SystemRoot;

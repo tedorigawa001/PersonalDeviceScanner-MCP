@@ -13,6 +13,7 @@ max_signature_age_days = 7
 clamav_database_directory = ""
 # Opt-in: group small regular files for batches. Requires the explicit database directory above.
 # Accepted: macOS arm64 / Linux aarch64 ClamAV 1.5.4 with official daily/main/bytecode databases. Other profiles use single targets.
+# Do not stay on 1.5.4 for this: it has known vulnerabilities. Newer versions scan one target at a time for now.
 batch_group_small_files = false
 
 # Optional owner-only updater (macOS/Linux non-root POSIX; no Windows backend yet).

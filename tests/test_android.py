@@ -202,6 +202,24 @@ class ParserTests(unittest.TestCase):
                 detailed = ANDROID_16_USER_LIST.replace("ADMIN|FULL|INITIALIZED|MAIN|PRIMARY|SYSTEM", flags)
                 self.assertFalse(android.parse_users(ANDROID_16_USERS, detailed)[2])
 
+    def test_numbers_too_long_to_convert_are_unread_instead_of_an_error(self):
+        # Found in the check of 2026-12-22: int() raises on more than 4300 digits, and a profile name can hold them.
+        long = "9" * 5000
+        name = f"x\n9: id={long}, name=y"
+        users, listed, complete = android.parse_users(ANDROID_16_USERS.replace("{10:Work:", f"{{10:{name}:"),
+                                                      ANDROID_16_USER_LIST.replace("name=Work", f"name={name}"))
+        self.assertEqual(([u["user_id"] for u in users], listed, complete), ([0, 10], {0, 10}, False))
+        users, _, _ = android.parse_users(ANDROID_10_USERS + f"\tUserInfo{{{long}:y:30}} running\n", None)
+        self.assertEqual([u["user_id"] for u in users], [0, 10])
+        self.assertIsNone(android.legacy_user_ids(ANDROID_10_USERS + f"\tUserInfo{{{long}:y:30}} running\n"))
+        self.assertFalse(android.parse_users(ANDROID_16_USERS, ANDROID_16_USER_LIST.replace("2 users", f"{long} users"))[2])
+        packages, _ = android.parse_packages(f"package:com.a.b versionCode:{long}  installer=null uid:1\n"
+                                             "package:com.a.c versionCode:9223372036854775807  installer=null uid:2\n")
+        self.assertEqual([p["version_code"] for p in packages.values()], [None, 9223372036854775807])
+        for line in ("Enabled Device Admins (User 10", "Profile Owner (User 10"):
+            with self.subTest(line=line), self.assertRaisesRegex(ValueError, "unreadable user ID"):
+                android.parse_device_policy(POLICY.replace(line, line.replace("10", long)))
+
     def test_profile_parent_unknown_with_two_full_users(self):
         users, _, _ = android.parse_users("UserInfo{0:a:13}\nUserInfo{11:b:10}\nUserInfo{12:c:30}", "")
         self.assertEqual(users[2], {"user_id": 12, "kind": "managed_profile", "parent_user_id": None})
@@ -507,6 +525,22 @@ class DeviceTests(unittest.TestCase):
                 unavailable = [(u["item"], u["user_id"]) for u in report["data"]["unavailable"]]
                 for item in expected:
                     self.assertIn(item, unavailable)
+
+    def test_a_long_number_in_a_profile_name_does_not_end_the_check(self):
+        long = "9" * 5000
+        for label, basic, detailed in (("detailed", ANDROID_16_USERS, ANDROID_16_USER_LIST),
+                                       ("basic", ANDROID_16_USERS, ANDROID_16_USER_LIST),
+                                       ("basic", ANDROID_10_USERS, ANDROID_10_USERS)):
+            name = f"x\n9: id={long}, name=y" if label == "detailed" else f"UserInfo{{{long}:y"
+            device = answers()
+            device["pm list users"] = basic.replace("{10:Work:", f"{{10:{name}:")
+            device["cmd user list -v"] = detailed.replace("name=Work", f"name={name}").replace("{10:Work:", f"{{10:{name}:")
+            with self.subTest(label=label, android_10=basic is ANDROID_10_USERS):
+                report = self.run_with(FakeDevice(device), "android_check")
+                self.assertEqual(report["status"], "partial", report.get("error"))
+                self.assertIn("users", [u["item"] for u in report["data"]["unavailable"]])
+                self.assertIn(("monitoring_app_indicator", "com.spy.hidden"),
+                              [(f["kind"], f.get("package")) for f in report["findings"]])
 
     def test_a_forged_profile_name_cannot_hide_the_main_users_accessibility(self):
         for label, name, status in (

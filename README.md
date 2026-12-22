@@ -98,7 +98,10 @@ The valid `query_id` values and the authorized folder aliases are part of the to
 - **Python 3.11 or later**
 - **The scan engines you want to use** (all optional)
   - [osquery](https://osquery.io/downloads/): for inventory
-  - [ClamAV](https://docs.clamav.net/manual/Installing.html): for malware scans. You keep the signatures up to date yourself with `freshclam`
+  - [ClamAV](https://docs.clamav.net/manual/Installing.html): for malware scans. Use **1.5.5 or later, or 1.4.7 or
+    later in the 1.4 line**: earlier versions have known vulnerabilities
+    ([CVE list](https://github.com/Cisco-Talos/clamav/releases/tag/clamav-1.5.5)) that a crafted file can trigger while it is
+    scanned. You keep the signatures up to date yourself with `freshclam`
   - Wazuh: for vulnerabilities. **Installing the Wazuh agent on the PC is not enough.**
     You also need a Wazuh server / indexer (for example on Linux), the PC's agent registered to it, and vulnerability detection enabled
 - **For MCP**: the MCP Python SDK v1 (installed with the `agent` extra below)
@@ -111,6 +114,10 @@ The valid `query_id` values and the authorized folder aliases are part of the to
 ### 1. Install the scan engines
 
 Install the engines you want from their official sources. After installing ClamAV, run `freshclam` once to download the signatures.
+
+The engines read untrusted files, so keep them up to date too, not only their signatures. This tool never updates them; it
+can tell you when one is out of date (see [Checking for engine updates](#checking-for-engine-updates), off by default).
+A Linux distribution may ship the fixes under an older version number: check its security notices.
 
 Find where they are installed (you will put these paths in the configuration file):
 
@@ -977,6 +984,10 @@ pc-scanner --config scanner.toml malware home --resume
   reused/deleted targets twice. Cloud exclusions, unreadable paths and other coverage limits keep the result `partial`.
   A finding from an earlier run stays, marked `"retained": true`, until its part is scanned again, also when that part
   can no longer be inspected (too large to divide, unreadable, engine failure); the part is then listed as unverified.
+  If the part keeps failing after you removed the file, start again with `--batch` to clear the finding.
+- If the engine or its definitions change while a batch runs, the rest is still scanned, but the parts scanned after the
+  change do not count as finished and the result is `partial`. Resume to scan everything with the current version.
+  With grouping on (below), the batch may stop at that point instead.
 - **Checkpoints are separate from history.** Even with `history.enabled=false` or `history.details=false`, batch scans
   save relative names and findings needed for resume in `malware-checkpoints/` beside the history file. These are not
   added to ordinary history summaries. POSIX folders/files use 0700/0600; Windows ownership is checked too. Linked,
@@ -995,6 +1006,8 @@ Accepted grouping profiles are **macOS arm64 (Apple Silicon) ClamAV 1.5.4** and 
 (Ubuntu 24.04 arm64 Docker acceptance), with official daily/main/bytecode
 `.cvd`/`.cld` files. Missing/unknown database identity, stale definitions, other versions, custom databases,
 Intel Macs, other Linux CPUs and Windows use individual targets. Grouping is off by default.
+**Do not stay on 1.5.4 to keep grouping**: it has known vulnerabilities. ClamAV 1.5.5 and later are scanned one target at a
+time until that version is accepted here; results are the same, only slower.
 
 At most 64 nonempty local regular files (1 MiB each, 32 MiB combined, 8 KiB command budget) from the
 same parent and selected scope share one nonrecursive engine call. Directories, unsupported names and

@@ -29,6 +29,19 @@ npmjs.com でパッケージの設定を開き、次を行います。
 npm は保存時に設定を検証しないため、誤りは最初の公開のときに分かります。
 `package.json` の `repository.url` は、このリポジトリの URL と完全に一致している必要があります。
 
+## 脆弱性チェックとリリースの前に確かめる新しい版
+
+OSV の照合はロックした Python パッケージだけを対象にします。次の新しい版とそのセキュリティ修正は、公式のリリース一覧で別に確かめ、
+前回の確認から今回までに出たものを脆弱性チェックの記録に書きます
+（2026-11-18 の ClamAV 1.5.5／1.4.7 を、2026-12-22 まで見落としていました）。
+
+- **エンジン**：[ClamAV](https://github.com/Cisco-Talos/clamav/releases)、[osquery](https://github.com/osquery/osquery/releases)、
+  [Platform-Tools（adb）](https://developer.android.com/tools/releases/platform-tools)。README と SECURITY の版の案内、まとめ検査の対応版も見直します
+- **MCP Python SDK**：[リリース一覧](https://github.com/modelcontextprotocol/python-sdk/releases)。脆弱性として登録されない、
+  サーバーが止まるなどの不具合の修正も見ます
+- **Python と Node.js**：CI・SBOM の基準にしている系列のセキュリティ修正
+- **GitHub Actions**：ワークフローでコミットに固定しているアクション
+
 ## リリースのたびに行うこと
 
 1. バージョンを3か所で同じ値に上げる：`package.json`、`pyproject.toml`、`pc_scanner/__init__.py`

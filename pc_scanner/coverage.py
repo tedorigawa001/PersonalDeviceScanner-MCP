@@ -6,6 +6,7 @@ import re
 import secrets
 import stat
 import time
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -130,6 +131,43 @@ def replace_scope(ledger, relative, issues):
 
 def issue(relative, reason, kind="file"):
     return {"relative": relative, "reasons": [reason], "kind": kind}
+
+
+def carry_findings(record, old, relative, excludes=()):
+    """Keep the earlier findings of this scope whose files the new inspection did not cover.
+
+    Found in the check of 2026-12-22: when the engine started but failed, or a file could no longer be read, the new
+    report without findings replaced the record and the earlier detection disappeared. A finding is dropped only when
+    its own path was inspected again; one whose file is unknown needs the whole scope.
+    """
+    # The same scope had the same depth limit before, so its earlier findings lie above that limit.
+    blocked = {str(Path(item["relative"])) for item in record["coverage_issues"]
+               if not (item["reasons"] == ["directory_depth_limit"] and str(Path(item["relative"])) == relative)}
+    blocked |= set(excludes)
+    if not blocked:
+        return
+    report, paths = record["report"], record["finding_paths"]
+
+    def key(finding, path):
+        return finding.get("kind"), path, finding.get("signature")
+
+    # Counted, so that repeated failures do not multiply findings without a known file.
+    found = Counter(key(*pair) for pair in zip(report["findings"], paths))
+    old_report, old_paths = old.get("report", {}), old.get("finding_paths", [])
+    kept = []
+    for index, finding in enumerate(old_report.get("findings", [])):
+        path = old_paths[index] if index < len(old_paths) else None
+        if path is not None and not {path, *(str(parent) for parent in Path(path).parents)} & blocked:
+            continue
+        if found[key(finding, path)] > 0:
+            found[key(finding, path)] -= 1
+            continue
+        kept.append(({**finding, "retained": True, "observed_at": finding.get("observed_at", old_report.get("observed_at")),
+                      "evidence_revision": finding.get("evidence_revision", old.get("evidence_revision", 0))}, path))
+    data = report.setdefault("data", {})
+    data["findings_total"] = data.get("findings_total", len(report["findings"])) + len(kept)
+    report["findings"] = report["findings"] + [finding for finding, _ in kept]
+    record["finding_paths"] = paths + [path for _, path in kept]
 
 
 def eligibility(reasons):

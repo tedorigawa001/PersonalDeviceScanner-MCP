@@ -490,13 +490,17 @@ test('the Windows verifier compares byte-based ACL enums only as integers', () =
 
 test('Windows refuses folder names that Windows would read as another folder or a data stream', (context) => {
   // Windows drops a trailing dot or space from the last part of a path, so the verifier would check a twin folder.
-  const calls = mockWindowsCacheCheck(context, []);
+  // .NET Framework, which the verifier uses, also trims a no-break space and U+0085.
+  const calls = mockWindowsCacheCheck(context, [{ status: 0, stdout: 'private' }]);
   for (const folder of ['D:\\mcp-cache \\0.12.4-0123456789abcdef', 'D:\\mcp-cache.\\env', 'D:\\cache\\env. ',
-    'D:\\cache:stream\\env', 'D:/cache /env']) {
+    'D:\\cache:stream\\env', 'D:/cache /env', 'D:\\cache\u00a0\\env', 'D:\\cache\u0085\\env', 'D:\\cache\\env\u3000']) {
     assert.throws(() => launcher.requirePrivate(folder, 'win32', 'tree'),
       /Cannot verify Windows cache.*Reason: a folder name in the path ends in a dot or a space, or holds a colon\.$/);
   }
   assert.deepEqual(calls, []);
+  // The same characters inside a name change nothing.
+  launcher.requirePrivate(path.join(path.parse(os.tmpdir()).root, 'J. Doe', 'a\u00a0b', 'env'), 'win32', 'tree');
+  assert.equal(calls.length, 1);
 });
 
 test('Windows rejects a drive alias that would hide parent folders from the ACL check', (context) => {

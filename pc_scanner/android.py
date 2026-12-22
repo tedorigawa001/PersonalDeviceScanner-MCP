@@ -210,6 +210,15 @@ def connect(scanner, device_alias: str, cancel: threading.Event | None) -> Sessi
 
 # --- Parsing ----------------------------------------------------------------------------------
 
+# A user ID has at most 10 digits and a version code 19. int() raises on more than 4300, and a profile's name could
+# hold that many: found in the check of 2026-12-22, where one name ended the whole check with an error.
+MAX_DIGITS = 19
+
+
+def number(text: str) -> int | None:
+    return int(text) if len(text) <= MAX_DIGITS else None
+
+
 def parse_properties(text: str) -> dict:
     values = dict(re.findall(r"^\[([^\]]+)\]: \[([^\]]*)\]$", text, re.M))
     return {name: clean_text(values[key], 128) for key, name in PROPERTIES.items() if key in values}
@@ -226,7 +235,8 @@ def legacy_user_ids(text: str) -> set[int] | None:
     ids = set()
     for entry in entries:
         match = BASIC_USER_ENTRY.match(entry)
-        if match is None or not re.fullmatch(r"[ \t]*(?:running[ \t]*)?\r?\n[ \t\r\n]*", entry[match.end():]):
+        if (match is None or number(match.group(1)) is None
+                or not re.fullmatch(r"[ \t]*(?:running[ \t]*)?\r?\n[ \t\r\n]*", entry[match.end():])):
             return None
         ids.add(int(match.group(1)))
     return ids if len(ids) == len(entries) else None
@@ -242,14 +252,15 @@ def parse_users(pm_users: str, user_list: str | None) -> tuple[list[dict], set[i
     # A name may hold line breaks: read each entry up to the last ":<flags>}" before the next one.
     for entry in pm_users.split("UserInfo{")[1:]:
         match = BASIC_USER_ENTRY.match(entry)
-        if match:
-            users.setdefault(int(match.group(1)), {"user_id": int(match.group(1)), "flags": int(match.group(2), 16)})
+        user_id = number(match.group(1)) if match else None
+        if user_id is not None:
+            users.setdefault(user_id, {"user_id": user_id, "flags": int(match.group(2), 16)})
     details = {}
     text = user_list or ""
     # An entry starts with "<n>: id=<id>, name=" at the start of a line; a line without it continues the name above.
     # In multiline mode "^" follows only "\n", so a Unicode line separator in a name does not start an entry.
     starts = list(re.finditer(r"^[ \t]*\d+: id=(\d+), name=", text, re.M))
-    listed = {int(start.group(1)) for start in starts}
+    listed = {number(start.group(1)) for start in starts} - {None}
     prefix = text[:starts[0].start()] if starts else text
     header = re.fullmatch(r"\s*(\d+) users?:[ \t]*\r?\n\s*", prefix)
     for index, start in enumerate(starts):
@@ -257,9 +268,10 @@ def parse_users(pm_users: str, user_list: str | None) -> tuple[list[dict], set[i
         # Read from the end: the name before it may contain anything, even ", type=".
         # Android names known flags and prints the rest as hex without "0x" (FULL|SYSTEM|4000000), or "0" for none.
         match = re.search(r", type=([\w.]+), flags=(?:[A-Z_]+\|)*(?:[A-Z_]+|[0-9a-f]+)?((?: \([^()]*\))*)\s*\Z", entry)
-        if match:
+        user_id = number(start.group(1))
+        if match and user_id is not None:
             parent = re.search(r"\(parentId=(\d+)\)", match.group(2))
-            details.setdefault(int(start.group(1)), (match.group(1), int(parent.group(1)) if parent else None))
+            details.setdefault(user_id, (match.group(1), number(parent.group(1)) if parent else None))
     for user_id, user in users.items():
         kind_type, parent = details.get(user_id, (None, None))
         if kind_type:
@@ -275,7 +287,7 @@ def parse_users(pm_users: str, user_list: str | None) -> tuple[list[dict], set[i
         if user["kind"] == "full":
             user["parent_user_id"] = None
         del user["flags"]
-    complete = (header is not None and int(header.group(1)) == len(starts) == len(listed)
+    complete = (header is not None and number(header.group(1)) == len(starts) == len(listed)
                 and listed == details.keys() == users.keys())
     return [users[key] for key in sorted(users)], listed, complete
 
@@ -304,7 +316,7 @@ def parse_packages(text: str) -> tuple[dict[str, dict], list[str]]:
         installer = re.search(r"\binstaller=(\S+)", rest)
         version = re.search(r"\bversionCode:(\d+)", rest)
         value = installer.group(1) if installer else None
-        packages[name] = {"version_code": int(version.group(1)) if version else None,
+        packages[name] = {"version_code": number(version.group(1)) if version else None,
                           "installer": clean_text(value) if value and value != "null" else None,
                           "installer_category": installer_category(value)}
     return packages, invalid
@@ -339,9 +351,15 @@ def parse_setting_components(text: str) -> list[dict]:
 def parse_device_policy(text: str) -> tuple[dict[int, list[dict]], list[dict], int]:
     """Enabled device admins by user, device or profile owners, and owners whose admin was not found.
 
-    Raises ValueError when the output has no device admin section at all: an unexpected format
-    must not read as "no device admins".
+    Raises ValueError when the output has no device admin section at all, or names a user by an impossible number: an
+    unexpected format must not read as "no device admins".
     """
+    def user(match: re.Match) -> int:
+        value = number(match.group(1))
+        if value is None:
+            raise ValueError("unreadable user ID")
+        return value
+
     admins: dict[int, list[dict]] = {}
     owners: list[dict] = []
     unread_owners = 0
@@ -353,7 +371,7 @@ def parse_device_policy(text: str) -> tuple[dict[int, list[dict]], list[dict], i
         header = re.match(r"Enabled Device Admins \(User (\d+)", stripped)
         if header:
             unread_owners += owner is not None
-            section, section_indent, entry_indent, owner = int(header.group(1)), indent, None, None
+            section, section_indent, entry_indent, owner = user(header), indent, None, None
             admins.setdefault(section, [])
             continue
         if section is not None and stripped and indent <= section_indent:
@@ -379,7 +397,7 @@ def parse_device_policy(text: str) -> tuple[dict[int, list[dict]], list[dict], i
         profile_owner = re.match(r"Profile Owner \(User (\d+)\)", stripped)
         if profile_owner:
             unread_owners += owner is not None
-            owner = {"kind": "profile_owner", "user_id": int(profile_owner.group(1))}
+            owner = {"kind": "profile_owner", "user_id": user(profile_owner)}
             continue
         admin = re.match(r"admin=ComponentInfo\{([^}]+)\}", stripped)
         if owner is not None and admin:
@@ -538,7 +556,7 @@ def read_users(session: Session) -> list[dict]:
         session.missing("users", user_id, "the user is listed by cmd user list but its entry could not be read")
     # A profile name shaped like another entry repeats an ID or changes the count. The first entry was kept, but the
     # kinds and parents read from this output may still be wrong.
-    pm_ids = [int(user_id) for user_id in re.findall(r"UserInfo\{(\d+):", output)]
+    pm_ids = [value for value in map(number, re.findall(r"UserInfo\{(\d+):", output)) if value is not None]
     # A name holding "UserInfo{" cuts its own entry, or picks its own flags. On Android 10 no other list names the
     # user, so a user named by pm list users but not read must be reported, and any extra "UserInfo{" distrusts the list.
     for user_id in sorted(set(pm_ids) - listed - parsed_ids):
