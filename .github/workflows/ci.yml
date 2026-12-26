@@ -19,14 +19,49 @@ defaults:
     shell: bash
 
 jobs:
+  scope:
+    # GitHub's macOS runners are often short. A push that changes only docs/ since the last CI run
+    # that passed is not tested on them again. Comparing with that run, not with the previous push,
+    # keeps macOS in when the previous push failed or was cancelled. Any doubt keeps every system.
+    name: Choose the operating systems
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      os: ${{ steps.choose.outputs.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Leave out macOS when only docs/ changed since the last run that passed
+        id: choose
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          os='["ubuntu-latest", "macos-latest", "windows-latest"]'
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            base=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1" \
+              --jq '.workflow_runs[0].head_sha // empty') || base=""
+            if [[ "$base" =~ ^[0-9a-f]{40}$ ]] && git merge-base --is-ancestor "$base" "$GITHUB_SHA" \
+              && git diff --quiet "$base" "$GITHUB_SHA" -- . ':(top,exclude)docs'; then
+              os='["ubuntu-latest", "windows-latest"]'
+            fi
+          fi
+          echo "Last run that passed: ${base:-not used}; systems: $os"
+          echo "os=$os" >> "$GITHUB_OUTPUT"
+
   test:
+    needs: scope
     name: Test (${{ matrix.os }}, Python ${{ matrix.python-version }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: ${{ fromJSON(needs.scope.outputs.os) }}
         # Minimum, bundled-lock interpreter, and latest stable Python.
         python-version: ["3.11", "3.14", "3.15"]
     steps:
@@ -50,13 +85,14 @@ jobs:
         run: python -m unittest discover -s tests -v
 
   npm:
+    needs: scope
     name: npm launcher (${{ matrix.os }}, Python ${{ matrix.runtime.python }}, Node ${{ matrix.runtime.node }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: ${{ fromJSON(needs.scope.outputs.os) }}
         # Minimum versions, hash-checked locks with LTS Node, and latest stable runtimes.
         runtime:
           - {python: "3.11", node: "22"}

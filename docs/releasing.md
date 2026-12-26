@@ -46,7 +46,10 @@ OSV の照合はロックした Python パッケージだけを対象にしま�
 
 1. バージョンを3か所で同じ値に上げる：`package.json`、`pyproject.toml`、`pc_scanner/__init__.py`
    （一致しないと npm のテストが失敗します）
-2. コミットして push し、CI がすべて成功することを確認する
+2. コミットして push し、CI の23ジョブがすべて成功することを確認する。macOS の7ジョブ（Python 3件、npm 4件）が含まれていることも見る
+   （`docs/` だけの push では macOS を省いて16ジョブになる。版を上げるコミットは `docs/` 以外も変えるので省かれない）。
+   macOS のジョブが「not acquired by Runner」で打ち切られたら、時間を置いて `gh run rerun <run-id> --failed` で再実行する。
+   macOS も含めて試し直したいときは `gh workflow run ci.yml` で全ジョブを動かせる
 3. タグ `v<バージョン>` で GitHub のリリースを公開する。例：
 
    ```sh
